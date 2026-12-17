@@ -599,14 +599,21 @@
           <div>
             <h2 id="guardianWelcomeHeading" class="guardian-welcome-title">مرحباً</h2>
             <div id="guardianChildrenSummary" class="guardian-students-tags"></div>
+            <div style="margin-top: 8px;">
+              <span id="pushStatusBadge" class="badge badge-closed">الإشعارات غير مفعلة</span>
+            </div>
           </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <button id="enablePushBtn" class="btn btn-primary btn-sm" type="button" onclick="handleEnablePush()">
+              🔔 تفعيل الإشعارات
+            </button>
             <button class="btn btn-soft btn-sm" type="button" onclick="refreshAllData(true)">تحديث</button>
             <button class="btn btn-soft btn-sm" type="button" onclick="startGuardianEdit()">
               تعديل بيانات الأبناء
             </button>
           </div>
         </div>
+        <div id="pushFeedback"></div>
 
         <div class="card">
           <div class="card-title">
@@ -780,7 +787,8 @@
 
   <script>
     const SUPABASE_URL = "https://dngdnpvkuvcxmswpetve.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_Q9Ha7RKO2Km3ufHRDgQC-A_LFphe3W_";
+    const SUPABASE_ANON_KEY = "sb_publishable_Q9Ha7RKO2Km3ufHRDgQC-A_LFphe3W_";
+    const VAPID_PUBLIC_KEY = "BGZi9YoihrYqT6YcGjRNJIjn3L4P4sdLAZikWJtCQgd5QYJ0R-Z9dvf_nSXhHpECC1JtlxsVTjcaemWH-5pV6aI";
 
     const GRADES = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"];
     const SECTIONS = ["أ", "ب"];
@@ -791,25 +799,26 @@ const SUPABASE_ANON_KEY = "sb_publishable_Q9Ha7RKO2Km3ufHRDgQC-A_LFphe3W_";
     const MAX_GUARDIAN_CHILDREN = 3;
     const GUARDIAN_PROFILE_KEY = "motafawiqeen_guardian_profile_v2";
 
-    // مدير النظام (أنت) يمتلك صلاحية لوحة الحسابات، بينما الإدارة المدرسية (admin) تنشر وتناقش فقط
+    // مدير النظام يمتلك صلاحية لوحة الحسابات، بينما الإدارة المدرسية (admin) تنشر وتناقش فقط
     const SUPER_ADMIN_ID = "superadmin";
     const SCHOOL_ADMIN_ID = "admin";
 
     const FALLBACK_ACCOUNTS = [
-  { id: SCHOOL_ADMIN_ID, teacher_name: "الإدارة المدرسية", subject: "الإدارة", pin: "990001", is_system_admin: false, is_admin: false, active: true },
-  ...Array.from({ length: 50 }, (_, idx) => {
-    const num = String(idx + 1).padStart(2, "0");
-    return {
-      id: `t-${num}`,
-      teacher_name: `مدرس ${num}`,
-      subject: "مادة دراسية",
-      pin: `10${num}`,
-      is_system_admin: false,
-      is_admin: false,
-      active: true
-    };
-  })
-];
+      { id: SCHOOL_ADMIN_ID, teacher_name: "الإدارة المدرسية", subject: "الإدارة", pin: "990001", is_system_admin: false, is_admin: false, active: true },
+      ...Array.from({ length: 50 }, (_, idx) => {
+        const num = String(idx + 1).padStart(2, "0");
+        return {
+          id: `t-${num}`,
+          teacher_name: `مدرس ${num}`,
+          subject: "مادة دراسية",
+          pin: `10${num}`,
+          is_system_admin: false,
+          is_admin: false,
+          active: true
+        };
+      })
+    ];
+
     const state = {
       mode: "parent",
       postGrade: "الأول",
@@ -827,10 +836,123 @@ const SUPABASE_ANON_KEY = "sb_publishable_Q9Ha7RKO2Km3ufHRDgQC-A_LFphe3W_";
       countdownTimer: null
     };
 
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = window.atob(base64);
+      return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+    }
+
+    async function refreshPushUiStatus() {
+      const badge = document.getElementById("pushStatusBadge");
+      const btn = document.getElementById("enablePushBtn");
+      if (!badge || !btn) return;
+
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        badge.textContent = "المتصفح لا يدعم الإشعارات";
+        badge.className = "badge badge-closed";
+        btn.disabled = true;
+        return;
+      }
+
+      if (Notification.permission === "denied") {
+        badge.textContent = "الإشعارات محظورة من المتصفح";
+        badge.className = "badge badge-closed";
+        return;
+      }
+
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub && Notification.permission === "granted") {
+          badge.textContent = "الإشعارات الفورية مفعّلة على هذا الجهاز";
+          badge.className = "badge badge-subject";
+          btn.textContent = "🔔 تحديث اشتراك الإشعارات";
+        } else {
+          badge.textContent = "الإشعارات غير مفعلة";
+          badge.className = "badge badge-closed";
+          btn.textContent = "🔔 تفعيل الإشعارات";
+        }
+      } catch (_) {}
+    }
+
+    async function enablePushNotifications() {
+      if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY.includes("ضع_هنا_")) {
+        throw new Error("يرجى وضع مفتاح VAPID_PUBLIC_KEY الصحيح في الكود أولاً.");
+      }
+
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        throw new Error("المتصفح الحالي لا يدعم إشعارات Web Push.");
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        throw new Error("لم يتم منح إذن الإشعارات من المتصفح.");
+      }
+
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+
+      const subJson = subscription.toJSON();
+      const primaryChild = state.guardianChildren[0] || null;
+
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?on_conflict=endpoint`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Prefer": "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify({
+          endpoint: subJson.endpoint,
+          subscription: subJson,
+          grade: primaryChild ? primaryChild.grade : null,
+          section: primaryChild ? primaryChild.section : null,
+          user_role: "parent",
+          updated_at: new Date().toISOString()
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`فشل حفظ الاشتراك في قاعدة البيانات: ${errText}`);
+      }
+
+      await refreshPushUiStatus();
+    }
+
+    async function handleEnablePush() {
+      const fb = document.getElementById("pushFeedback");
+      const btn = document.getElementById("enablePushBtn");
+      if (btn) btn.disabled = true;
+      if (fb) fb.innerHTML = "";
+
+      try {
+        await enablePushNotifications();
+        if (fb) {
+          fb.innerHTML = `<div class="alert alert-success">تم تفعيل الإشعارات الفورية وحفظ اشتراك جهازك بنجاح.</div>`;
+        }
+      } catch (err) {
+        if (fb) {
+          fb.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message || "تعذر تفعيل الإشعارات.")}</div>`;
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+        refreshPushUiStatus();
+      }
+    }
+
     function isSystemAdminAccount(acc) {
       if (!acc) return false;
       if (acc.id === SUPER_ADMIN_ID || acc.is_system_admin || acc.isSystemAdmin) return true;
-      // إذا كان حساب admin هو نفسه مدير النظام في قاعدة البيانات، نسمح فقط إذا لم يوجد حساب superadmin منفصل
       if (acc.id === SCHOOL_ADMIN_ID && acc.is_admin) {
         const hasDedicatedSuperAdmin = state.teacherAccounts.some((t) => t.id === SUPER_ADMIN_ID);
         return !hasDedicatedSuperAdmin;
@@ -858,1114 +980,4 @@ const SUPABASE_ANON_KEY = "sb_publishable_Q9Ha7RKO2Km3ufHRDgQC-A_LFphe3W_";
 
     function normalizeSectionValue(rawSection) {
       const val = String(rawSection || "").replace(/^شعبة\s*/i, "").trim();
-      return SECTIONS.includes(val) ? val : SECTIONS[0];
-    }
-
-    function loadSavedGuardianProfile() {
-      try {
-        const raw = localStorage.getItem(GUARDIAN_PROFILE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return [];
-        return parsed
-          .map((item) => ({
-            name: cleanStudentName(item && item.name ? item.name : ""),
-            grade: normalizeGradeValue(item && item.grade ? item.grade : GRADES[0]),
-            section: normalizeSectionValue(item && item.section ? item.section : SECTIONS[0])
-          }))
-          .filter((item) => hasFullStudentName(item.name))
-          .slice(0, MAX_GUARDIAN_CHILDREN);
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveGuardianProfileToStorage(childrenList) {
-      const normalized = (childrenList || [])
-        .map((item) => ({
-          name: cleanStudentName(item.name),
-          grade: normalizeGradeValue(item.grade),
-          section: normalizeSectionValue(item.section)
-        }))
-        .filter((item) => hasFullStudentName(item.name))
-        .slice(0, MAX_GUARDIAN_CHILDREN);
-
-      state.guardianChildren = normalized;
-      state.activeChildFilterIndex = "ALL";
-      try {
-        localStorage.setItem(GUARDIAN_PROFILE_KEY, JSON.stringify(normalized));
-      } catch (_) {}
-      return normalized;
-    }
-
-    function formatGuardianGreeting(childrenList) {
-      const list = childrenList || [];
-      if (list.length === 0) return "مرحباً، ولي الأمر";
-      if (list.length === 1) {
-        return `مرحباً، ولي أمر الطالب: ${list[0].name}`;
-      }
-      const names = list.map((c) => c.name).join("، ");
-      return `مرحباً، ولي أمر الطلاب: ${names}`;
-    }
-
-    function formatGuardianAuthorTag(childrenList) {
-      const list = childrenList || [];
-      if (list.length === 0) return "ولي أمر";
-      if (list.length === 1) {
-        return `ولي أمر الطالب: ${list[0].name}`;
-      }
-      return `ولي أمر الطلاب: ${list.map((c) => c.name).join("، ")}`;
-    }
-
-    function renderGuardianSetupCard() {
-      const setupCard = document.getElementById("guardianSetupCard");
-      const contentArea = document.getElementById("guardianContentArea");
-      const hasSavedProfile = state.guardianChildren.length > 0;
-      const shouldShowSetup = !hasSavedProfile || state.isEditingGuardian;
-
-      setupCard.classList.toggle("hidden", !shouldShowSetup);
-      contentArea.classList.toggle("hidden", shouldShowSetup);
-
-      if (!shouldShowSetup) {
-        return;
-      }
-
-      if (state.guardianDraftChildren.length === 0) {
-        state.guardianDraftChildren = hasSavedProfile
-          ? state.guardianChildren.map((c) => ({ ...c }))
-          : [{ name: "", grade: GRADES[0], section: SECTIONS[0] }];
-      }
-
-      const cancelBtn = document.getElementById("guardianCancelEditBtn");
-      cancelBtn.classList.toggle("hidden", !hasSavedProfile);
-
-      const addBtn = document.getElementById("guardianAddChildBtn");
-      addBtn.classList.toggle("hidden", state.guardianDraftChildren.length >= MAX_GUARDIAN_CHILDREN);
-
-      const rowsContainer = document.getElementById("guardianDraftRows");
-      rowsContainer.innerHTML = "";
-
-      state.guardianDraftChildren.forEach((child, idx) => {
-        const gradeOptionsHtml = GRADES.map(
-          (g) => `<option value="${escapeHtml(g)}" ${child.grade === g ? "selected" : ""}>الصف ${escapeHtml(g)}</option>`
-        ).join("");
-
-        const sectionOptionsHtml = SECTIONS.map(
-          (s) => `<option value="${escapeHtml(s)}" ${child.section === s ? "selected" : ""}>شعبة ${escapeHtml(s)}</option>`
-        ).join("");
-
-        const removeBtnHtml = state.guardianDraftChildren.length > 1
-          ? `<button class="btn btn-danger btn-sm" type="button" onclick="removeGuardianDraftChild(${idx})">حذف</button>`
-          : `<span class="post-date" style="padding: 6px 4px;">طالب أساسي</span>`;
-
-        const orderLabel = idx === 0 ? "الأول" : idx === 1 ? "الثاني" : "الثالث";
-
-        const rowEl = document.createElement("div");
-        rowEl.className = "child-row-card";
-        rowEl.innerHTML = `
-          <div class="child-row-grid">
-            <div>
-              <label for="childNameInput-${idx}">اسم الطالب الكامل (${orderLabel})</label>
-              <input
-                id="childNameInput-${idx}"
-                type="text"
-                maxlength="80"
-                value="${escapeHtml(child.name)}"
-                placeholder="مثال: أحمد علي حسن"
-                oninput="updateDraftChildField(${idx}, 'name', this.value)"
-              />
-            </div>
-            <div>
-              <label for="childGradeSelect-${idx}">المرحلة / الصف</label>
-              <select id="childGradeSelect-${idx}" onchange="updateDraftChildField(${idx}, 'grade', this.value)">
-                ${gradeOptionsHtml}
-              </select>
-            </div>
-            <div>
-              <label for="childSectionSelect-${idx}">الشعبة</label>
-              <select id="childSectionSelect-${idx}" onchange="updateDraftChildField(${idx}, 'section', this.value)">
-                ${sectionOptionsHtml}
-              </select>
-            </div>
-            <div style="display: flex; align-items: flex-end;">
-              ${removeBtnHtml}
-            </div>
-          </div>
-        `;
-        rowsContainer.appendChild(rowEl);
-      });
-    }
-
-    function syncDraftFromDom() {
-      state.guardianDraftChildren = state.guardianDraftChildren.map((child, idx) => {
-        const nameEl = document.getElementById(`childNameInput-${idx}`);
-        const gradeEl = document.getElementById(`childGradeSelect-${idx}`);
-        const secEl = document.getElementById(`childSectionSelect-${idx}`);
-        return {
-          name: nameEl ? cleanStudentName(nameEl.value) : cleanStudentName(child.name),
-          grade: gradeEl ? normalizeGradeValue(gradeEl.value) : normalizeGradeValue(child.grade),
-          section: secEl ? normalizeSectionValue(secEl.value) : normalizeSectionValue(child.section)
-        };
-      });
-    }
-
-    function updateDraftChildField(idx, field, value) {
-      if (!state.guardianDraftChildren[idx]) return;
-      if (field === "name") {
-        state.guardianDraftChildren[idx].name = value;
-      } else if (field === "grade") {
-        state.guardianDraftChildren[idx].grade = normalizeGradeValue(value);
-      } else if (field === "section") {
-        state.guardianDraftChildren[idx].section = normalizeSectionValue(value);
-      }
-    }
-
-    function addGuardianDraftChild() {
-      syncDraftFromDom();
-      if (state.guardianDraftChildren.length >= MAX_GUARDIAN_CHILDREN) return;
-      state.guardianDraftChildren.push({ name: "", grade: GRADES[0], section: SECTIONS[0] });
-      renderGuardianSetupCard();
-    }
-
-    function removeGuardianDraftChild(idx) {
-      syncDraftFromDom();
-      if (state.guardianDraftChildren.length <= 1) return;
-      state.guardianDraftChildren.splice(idx, 1);
-      renderGuardianSetupCard();
-    }
-
-    function startGuardianEdit() {
-      state.isEditingGuardian = true;
-      state.guardianDraftChildren = state.guardianChildren.map((c) => ({ ...c }));
-      document.getElementById("guardianSetupFeedback").innerHTML = "";
-      renderGuardianSetupCard();
-    }
-
-    function cancelGuardianEdit() {
-      if (state.guardianChildren.length === 0) return;
-      state.isEditingGuardian = false;
-      state.guardianDraftChildren = [];
-      document.getElementById("guardianSetupFeedback").innerHTML = "";
-      renderGuardianSetupCard();
-      renderParentListsOnly();
-    }
-
-    function saveGuardianProfile() {
-      syncDraftFromDom();
-      const fb = document.getElementById("guardianSetupFeedback");
-
-      const anyEntered = state.guardianDraftChildren.filter((c) => c.name.length > 0);
-      if (anyEntered.length === 0) {
-        fb.innerHTML = `<div class="alert alert-danger">يرجى كتابة الاسم الكامل للطالب (مثل: أحمد علي حسن) واختيار الصف والشعبة.</div>`;
-        return;
-      }
-
-      const invalidChild = anyEntered.find((c) => !hasFullStudentName(c.name));
-      if (invalidChild) {
-        fb.innerHTML = `<div class="alert alert-danger">يُشترط كتابة الاسم الكامل للطالب (الاسم واسم الأب/الجد بوضوح) وليس الاسم الأول فقط.</div>`;
-        return;
-      }
-
-      saveGuardianProfileToStorage(anyEntered.slice(0, MAX_GUARDIAN_CHILDREN));
-      state.isEditingGuardian = false;
-      state.guardianDraftChildren = [];
-      fb.innerHTML = "";
-      renderGuardianSetupCard();
-      renderParentListsOnly();
-    }
-
-    function isDailyPostExpired(post) {
-      if (!post || post.grade === "GENERAL") return false;
-      const createdTime = Date.parse(post.created_at || post.createdAt || "");
-      if (Number.isNaN(createdTime)) return false;
-      return (Date.now() - createdTime) > DAILY_RETENTION_MS;
-    }
-
-    function filterActivePosts(rawPosts) {
-      return (rawPosts || []).filter((post) => !isDailyPostExpired(post));
-    }
-
-    function formatDateAr(isoString) {
-      if (!isoString) return "";
-      const d = new Date(isoString);
-      if (Number.isNaN(d.getTime())) return "";
-      return d.toLocaleString("ar-IQ", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    async function sbRest(path, options = {}) {
-      const headers = {
-        "apikey": SUPABASE_ANON_KEY,
-        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-        "Content-Type": "application/json",
-        ...(options.headers || {})
-      };
-      const res = await fetch(`${SUPABASE_URL}/rest/v1${path}`, {
-        ...options,
-        headers
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || `HTTP ${res.status}`);
-      }
-      if (res.status === 204) return null;
-      const text = await res.text();
-      return text ? JSON.parse(text) : null;
-    }
-
-    async function sbRpc(fnName, params = {}) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
-        method: "POST",
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(params)
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || `RPC ${fnName} failed`);
-      }
-      const text = await res.text();
-      return text ? JSON.parse(text) : null;
-    }
-
-    async function cleanupExpiredDailyPosts() {
-      try {
-        await sbRpc("purge_expired_daily_announcements");
-      } catch (_) {}
-    }
-
-    async function fetchPostsAndComments() {
-      const [postsData, commentsData] = await Promise.all([
-        sbRest("/announcements?select=*&order=created_at.desc"),
-        sbRest("/announcement_comments?select=*&order=created_at.asc")
-      ]);
-
-      state.posts = filterActivePosts(postsData || []);
-
-      const validPostIds = new Set(state.posts.map((p) => p.id));
-      const grouped = {};
-      for (const c of (commentsData || [])) {
-        if (!validPostIds.has(c.announcement_id)) continue;
-        if (!grouped[c.announcement_id]) grouped[c.announcement_id] = [];
-        grouped[c.announcement_id].push(c);
-      }
-      state.commentsByPost = grouped;
-    }
-
-    async function loadAccountsMetadata() {
-      try {
-        const data = await sbRpc("list_teacher_accounts_public");
-        if (Array.isArray(data) && data.length > 0) {
-          const mapped = data.map((row) => ({
-            id: row.id,
-            teacher_name: row.teacher_name,
-            subject: row.subject || "",
-            is_system_admin: row.id === SUPER_ADMIN_ID || Boolean(row.is_system_admin),
-            is_admin: row.id === SCHOOL_ADMIN_ID ? false : Boolean(row.is_admin),
-            active: row.active !== false
-          }));
-          const hasSuper = mapped.some((m) => m.id === SUPER_ADMIN_ID);
-          const fallbackSuper = FALLBACK_ACCOUNTS.find((f) => f.id === SUPER_ADMIN_ID);
-          state.teacherAccounts = hasSuper ? mapped : [fallbackSuper, ...mapped];
-        }
-      } catch (_) {}
-    }
-
-    function resetIdleTimer() {
-      if (!state.session) return;
-      state.session.expiresAt = Date.now() + SESSION_IDLE_MS;
-      clearTimeout(state.idleTimer);
-      state.idleTimer = setTimeout(() => {
-        handleLogout("انتهت الجلسة تلقائياً بعد 30 دقيقة من عدم النشاط.");
-      }, SESSION_IDLE_MS);
-      updateSessionTimerText();
-    }
-
-    function updateSessionTimerText() {
-      const el = document.getElementById("sessionTimerText");
-      if (!el || !state.session) return;
-      const remMs = Math.max(0, state.session.expiresAt - Date.now());
-      const mins = Math.ceil(remMs / 60000);
-      el.textContent = `الجلسة نشطة • قفل تلقائي خلال ${mins} دقيقة من الخمول`;
-    }
-
-    function applyTeacherDefaultSubjectIfNeeded(forceFill = false) {
-      if (!state.session || state.session.isSystemAdmin || state.session.id === SCHOOL_ADMIN_ID) return;
-      const subjInput = document.getElementById("postSubjectInput");
-      if (!subjInput || !state.session.subject) return;
-      if (forceFill || !subjInput.value.trim()) {
-        subjInput.value = state.session.subject;
-      }
-    }
-
-    function startSession(userObj) {
-      const isSystemAdmin = isSystemAdminAccount(userObj);
-      const isSchoolAdmin = !isSystemAdmin && (userObj.id === SCHOOL_ADMIN_ID || Boolean(userObj.is_admin));
-
-      state.session = {
-        id: userObj.id,
-        name: userObj.teacher_name || userObj.name || userObj.id,
-        subject: userObj.subject || "",
-        isSystemAdmin,
-        isSchoolAdmin,
-        isAdmin: isSystemAdmin,
-        expiresAt: Date.now() + SESSION_IDLE_MS
-      };
-
-      document.getElementById("loginCard").classList.add("hidden");
-      document.getElementById("dashboardArea").classList.remove("hidden");
-
-      document.getElementById("sessionUserTitle").textContent = `مرحباً، ${state.session.name}`;
-      const roleBadge = document.getElementById("sessionRoleBadge");
-
-      if (state.session.isSystemAdmin) {
-        roleBadge.textContent = "مدير النظام";
-        roleBadge.className = "badge badge-general";
-      } else if (state.session.isSchoolAdmin) {
-        roleBadge.textContent = "إدارة المدرسة";
-        roleBadge.className = "badge badge-grade";
-      } else {
-        roleBadge.textContent = state.session.subject ? `تخصص: ${state.session.subject}` : "مدرس";
-        roleBadge.className = "badge badge-subject";
-      }
-
-      const subjInput = document.getElementById("postSubjectInput");
-      if (state.session.isSchoolAdmin) {
-        subjInput.value = "تعميم إداري";
-      } else if (!state.session.isSystemAdmin && state.session.subject) {
-        subjInput.value = state.session.subject;
-      } else {
-        subjInput.value = "";
-      }
-
-      document.getElementById("adminPanelCard").classList.toggle("hidden", !state.session.isSystemAdmin);
-
-      clearInterval(state.countdownTimer);
-      state.countdownTimer = setInterval(updateSessionTimerText, 15000);
-      resetIdleTimer();
-
-      renderTeacherPosts();
-      if (state.session.isSystemAdmin) {
-        loadAdminTeachersTable();
-      }
-    }
-
-    function handleLogout(message = "") {
-      state.session = null;
-      clearTimeout(state.idleTimer);
-      clearInterval(state.countdownTimer);
-
-      document.getElementById("dashboardArea").classList.add("hidden");
-      document.getElementById("adminPanelCard").classList.add("hidden");
-      document.getElementById("loginCard").classList.remove("hidden");
-      document.getElementById("loginPinInput").value = "";
-
-      const fb = document.getElementById("loginFeedback");
-      fb.innerHTML = message ? `<div class="alert alert-info">${escapeHtml(message)}</div>` : "";
-    }
-
-    async function resolveAccountByPin(pin) {
-      try {
-        const res = await sbRpc("login_teacher_by_pin", { p_pin: pin });
-        const row = Array.isArray(res)
-          ? res[0]
-          : (res && typeof res === "object" && res.data && typeof res.data === "object" ? res.data : res);
-
-        if (row && typeof row === "object" && row.id && row.active !== false) {
-          return {
-            ...row,
-            is_system_admin: Boolean(row.is_system_admin || row.isSystemAdmin || row.id === SUPER_ADMIN_ID)
-          };
-        }
-      } catch (_) {}
-
-      return null;
-    }
-
-    async function handleLogin() {
-      const pin = document.getElementById("loginPinInput").value.trim();
-      const fb = document.getElementById("loginFeedback");
-      const btn = document.getElementById("loginBtn");
-
-      if (!pin) {
-        fb.innerHTML = `<div class="alert alert-danger">يرجى إدخال الرمز السري.</div>`;
-        return;
-      }
-
-      btn.disabled = true;
-      fb.innerHTML = "";
-
-      try {
-        const authenticated = await resolveAccountByPin(pin);
-        if (!authenticated) {
-          fb.innerHTML = `<div class="alert alert-danger">الرمز السري غير صحيح أو الحساب غير نشط.</div>`;
-          return;
-        }
-
-        startSession(authenticated);
-      } catch (err) {
-        fb.innerHTML = `<div class="alert alert-danger">تعذر التحقق من الدخول: ${escapeHtml(err.message)}</div>`;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function switchMode(mode) {
-      state.mode = mode;
-      document.getElementById("tabParent").classList.toggle("active", mode === "parent");
-      document.getElementById("tabTeacher").classList.toggle("active", mode === "teacher");
-      document.getElementById("parentView").classList.toggle("hidden", mode !== "parent");
-      document.getElementById("teacherView").classList.toggle("hidden", mode !== "teacher");
-
-      if (mode === "parent") {
-        renderGuardianSetupCard();
-        renderParentListsOnly();
-      } else if (!state.session) {
-        setTimeout(() => {
-          const pinInput = document.getElementById("loginPinInput");
-          if (pinInput) pinInput.focus();
-        }, 50);
-      } else {
-        resetIdleTimer();
-        renderTeacherPosts();
-      }
-    }
-
-    function renderChipsGroup(containerId, items, activeValue, onSelect) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = "";
-      items.forEach((item) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `chip ${item.value === activeValue ? "active" : ""}`;
-        btn.textContent = item.label;
-        btn.onclick = () => onSelect(item.value);
-        container.appendChild(btn);
-      });
-    }
-
-    function renderTeacherPostControls() {
-      const gradeOptions = [
-        ...GRADES.map((g) => ({ value: g, label: `الصف ${g}` })),
-        { value: "GENERAL", label: "تعميم / نقاش عام" }
-      ];
-
-      renderChipsGroup(
-        "postGradeChips",
-        gradeOptions,
-        state.postGrade,
-        (val) => {
-          state.postGrade = val;
-          document.getElementById("postSectionWrapper").classList.toggle("hidden", val === "GENERAL");
-          if (val !== "GENERAL") {
-            applyTeacherDefaultSubjectIfNeeded(false);
-          }
-          renderTeacherPostControls();
-        }
-      );
-
-      renderChipsGroup(
-        "postSectionChips",
-        SECTIONS.map((s) => ({ value: s, label: `شعبة ${s}` })),
-        state.postSection,
-        (val) => {
-          state.postSection = val;
-          applyTeacherDefaultSubjectIfNeeded(false);
-          renderTeacherPostControls();
-        }
-      );
-    }
-
-    function canManagePost(post) {
-      if (!state.session || !post) return false;
-      if (state.session.isSystemAdmin) return true;
-      return post.teacher_id === state.session.id;
-    }
-
-    function renderPostCard(post, options = {}) {
-      const isGeneral = post.grade === "GENERAL";
-      const comments = state.commentsByPost[post.id] || [];
-      const isOpen = Boolean(state.openComments[post.id]);
-      const isClosed = Boolean(post.comments_closed);
-      const manageable = canManagePost(post);
-
-      const targetBadge = isGeneral
-        ? `<span class="badge badge-general">تعميم / نقاش عام</span>`
-        : `<span class="badge badge-grade">الصف ${escapeHtml(post.grade)} — شعبة ${escapeHtml(post.section || "")}</span>`;
-
-      const subjectBadge = post.subject
-        ? `<span class="badge badge-subject">${escapeHtml(post.subject)}</span>`
-        : "";
-
-      const authorLabel = post.teacher_name ? `الناشر: ${escapeHtml(post.teacher_name)}` : "";
-      const closedBadge = isClosed ? `<span class="badge badge-closed">التعليقات مغلقة</span>` : "";
-
-      let manageButtonsHtml = "";
-      if (options.showManageControls) {
-        if (manageable) {
-          manageButtonsHtml += `
-            <button class="btn btn-warn btn-sm" type="button" onclick="handleToggleComments('${escapeHtml(post.id)}', ${!isClosed})">
-              ${isClosed ? "فتح التعليقات" : "إغلاق التعليقات"}
-            </button>
-            <button class="btn btn-danger btn-sm" type="button" onclick="handleDeletePost('${escapeHtml(post.id)}')">
-              حذف
-            </button>
-          `;
-        } else {
-          manageButtonsHtml += `<span class="post-date">منشور زميل</span>`;
-        }
-      }
-
-      const commentsHtml = isOpen ? renderCommentsSection(post) : "";
-
-      return `
-        <article class="post-item">
-          <div class="post-header">
-            <div class="post-meta">
-              ${targetBadge}
-              ${subjectBadge}
-              ${closedBadge}
-              ${authorLabel ? `<span class="post-date">${authorLabel}</span>` : ""}
-            </div>
-            <span class="post-date">${escapeHtml(formatDateAr(post.created_at))}</span>
-          </div>
-          <div class="post-body">${escapeHtml(post.body)}</div>
-          <div class="post-footer">
-            <button class="btn btn-soft btn-sm" type="button" onclick="toggleCommentsBox('${escapeHtml(post.id)}')">
-              💬 استفسارات ومناقشات (${comments.length})
-            </button>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              ${manageButtonsHtml}
-            </div>
-          </div>
-          ${commentsHtml}
-        </article>
-      `;
-    }
-
-    function renderCommentsSection(post) {
-      const comments = state.commentsByPost[post.id] || [];
-      const isClosed = Boolean(post.comments_closed);
-      const manageable = canManagePost(post);
-
-      const itemsHtml = comments.length
-        ? comments.map((c) => {
-            const isTeacherReply = Boolean(c.is_teacher_reply);
-            const authorName = escapeHtml(c.author_name || (isTeacherReply ? "مدرس" : "ولي أمر"));
-            const replyTag = isTeacherReply ? `<span class="badge-teacher-reply">مدرس</span>` : "";
-            const deleteBtn = manageable
-              ? `<button class="btn btn-danger btn-sm" type="button" onclick="handleDeleteComment('${escapeHtml(post.id)}', '${escapeHtml(c.id)}')">حذف</button>`
-              : "";
-
-            return `
-              <div class="comment-item">
-                <div class="comment-top">
-                  <div>
-                    <span class="comment-author">${authorName}</span>
-                    ${replyTag}
-                    <span class="post-date">• ${escapeHtml(formatDateAr(c.created_at))}</span>
-                  </div>
-                  ${deleteBtn}
-                </div>
-                <div style="font-size: 0.9rem; color: #1e293b;">${escapeHtml(c.body)}</div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="post-date" style="margin-bottom: 8px;">لا توجد تعليقات أو ردود بعد على هذا التبليغ.</div>`;
-
-      let formHtml = "";
-      if (isClosed && !manageable) {
-        formHtml = `<div class="alert alert-info" style="margin-top: 6px;">التعليقات مغلقة على هذا التبليغ.</div>`;
-      } else if (state.session) {
-        formHtml = `
-          <div class="comment-form">
-            <div class="comment-form-row">
-              <input id="commentAuthor-${escapeHtml(post.id)}" type="text" maxlength="60" value="${escapeHtml(state.session.name)}" placeholder="اسم المرسل" />
-              <input id="commentBody-${escapeHtml(post.id)}" type="text" maxlength="${MAX_COMMENT_LENGTH}" placeholder="اكتب رداً أو توضيحاً على استفسارات أولياء الأمور..." onkeydown="if(event.key==='Enter') handleAddComment('${escapeHtml(post.id)}')" />
-              <button class="btn btn-primary btn-sm" type="button" onclick="handleAddComment('${escapeHtml(post.id)}')">إرسال</button>
-            </div>
-            <div id="commentFeedback-${escapeHtml(post.id)}"></div>
-          </div>
-        `;
-      } else {
-        const guardianTag = formatGuardianAuthorTag(state.guardianChildren);
-        formHtml = `
-          <div class="comment-form">
-            <div class="comment-form-row">
-              <input type="text" readonly value="${escapeHtml(guardianTag)}" style="max-width: 310px; background: var(--primary-soft); color: var(--primary-dark); font-weight: 700;" />
-              <input id="commentBody-${escapeHtml(post.id)}" type="text" maxlength="${MAX_COMMENT_LENGTH}" placeholder="اكتب تعليقك أو مشاركتك في النقاش (حتى 250 حرفاً)..." onkeydown="if(event.key==='Enter') handleAddComment('${escapeHtml(post.id)}')" />
-              <button class="btn btn-primary btn-sm" type="button" onclick="handleAddComment('${escapeHtml(post.id)}')">إرسال التعليق</button>
-            </div>
-            <div id="commentFeedback-${escapeHtml(post.id)}"></div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="comments-box">
-          ${itemsHtml}
-          ${formHtml}
-        </div>
-      `;
-    }
-
-    function toggleCommentsBox(postId) {
-      state.openComments[postId] = !state.openComments[postId];
-      if (state.mode === "parent") {
-        renderParentListsOnly();
-      } else {
-        renderTeacherPosts();
-      }
-    }
-
-    function renderGuardianSummaryBanner() {
-      const headingEl = document.getElementById("guardianWelcomeHeading");
-      const summaryEl = document.getElementById("guardianChildrenSummary");
-      headingEl.textContent = formatGuardianGreeting(state.guardianChildren);
-
-      summaryEl.innerHTML = state.guardianChildren
-        .map((c) => `<span class="badge badge-grade">${escapeHtml(c.name)} • الصف ${escapeHtml(c.grade)} — شعبة ${escapeHtml(c.section)}</span>`)
-        .join("");
-
-      const filterChipsEl = document.getElementById("parentChildFilterChips");
-      if (state.guardianChildren.length > 1) {
-        filterChipsEl.classList.remove("hidden");
-        const filterItems = [
-          { value: "ALL", label: "الكل (جميع أبنائي)" },
-          ...state.guardianChildren.map((c, idx) => ({
-            value: String(idx),
-            label: `${c.name} (${c.grade} — ${c.section})`
-          }))
-        ];
-        renderChipsGroup(
-          "parentChildFilterChips",
-          filterItems,
-          String(state.activeChildFilterIndex),
-          (val) => {
-            state.activeChildFilterIndex = val === "ALL" ? "ALL" : Number(val);
-            renderParentListsOnly();
-          }
-        );
-      } else {
-        filterChipsEl.classList.add("hidden");
-        filterChipsEl.innerHTML = "";
-      }
-    }
-
-    function renderParentListsOnly() {
-      if (state.guardianChildren.length === 0 || state.isEditingGuardian) {
-        return;
-      }
-
-      renderGuardianSummaryBanner();
-
-      const activePosts = filterActivePosts(state.posts);
-
-      const targetsToMatch = state.activeChildFilterIndex === "ALL"
-        ? state.guardianChildren
-        : [state.guardianChildren[state.activeChildFilterIndex]].filter(Boolean);
-
-      const childrenPosts = activePosts.filter((p) => {
-        if (!p.grade || p.grade === "GENERAL") return false;
-        const pGrade = normalizeGradeValue(p.grade);
-        const pSection = normalizeSectionValue(p.section || SECTIONS[0]);
-        return targetsToMatch.some((t) => t.grade === pGrade && t.section === pSection);
-      });
-
-      const generalPosts = activePosts.filter((p) => p.grade === "GENERAL");
-
-      const headingPostsEl = document.getElementById("parentChildrenPostsHeading");
-      if (state.activeChildFilterIndex === "ALL") {
-        headingPostsEl.textContent = "تبليغات صفوف أبنائي";
-      } else {
-        const selectedChild = state.guardianChildren[state.activeChildFilterIndex];
-        headingPostsEl.textContent = selectedChild
-          ? `تبليغات ${selectedChild.name} (الصف ${selectedChild.grade} — شعبة ${selectedChild.section})`
-          : "تبليغات صفوف أبنائي";
-      }
-
-      document.getElementById("parentChildrenPostsCount").textContent = `${childrenPosts.length} تبليغ`;
-      document.getElementById("parentGeneralCount").textContent = `${generalPosts.length} تعميم`;
-
-      const childrenContainer = document.getElementById("parentChildrenPosts");
-      childrenContainer.innerHTML = childrenPosts.length
-        ? childrenPosts.map((p) => renderPostCard(p, { showManageControls: false })).join("")
-        : `<div class="empty-state">لا توجد تبليغات يومية منشورة خلال آخر 7 أيام لصفوف أبنائك المحددة حالياً.</div>`;
-
-      const generalContainer = document.getElementById("parentGeneralPosts");
-      generalContainer.innerHTML = generalPosts.length
-        ? generalPosts.map((p) => renderPostCard(p, { showManageControls: false })).join("")
-        : `<div class="empty-state">لا توجد تعميمات عامة أو نقاشات مع الإدارة حالياً.</div>`;
-    }
-
-    function renderTeacherPosts() {
-      if (!state.session) return;
-      const onlyMine = document.getElementById("onlyMineCheckbox").checked;
-      let list = filterActivePosts(state.posts);
-
-      if (onlyMine) {
-        list = list.filter((p) => p.teacher_id === state.session.id);
-      }
-
-      const container = document.getElementById("teacherPostsList");
-      container.innerHTML = list.length
-        ? list.map((p) => renderPostCard(p, { showManageControls: true })).join("")
-        : `<div class="empty-state">لا توجد تبليغات نشطة لعرضها.</div>`;
-    }
-
-    async function handlePublishPost() {
-      if (!state.session) return;
-      resetIdleTimer();
-
-      const fb = document.getElementById("publishFeedback");
-      const btn = document.getElementById("publishPostBtn");
-      const rawSubject = document.getElementById("postSubjectInput").value.trim();
-      const body = document.getElementById("postBodyInput").value.trim();
-      const grade = state.postGrade;
-      const section = grade === "GENERAL" ? "" : state.postSection;
-
-      if (!body) {
-        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:6px 12px;">يرجى كتابة نص التبليغ.</span>`;
-        return;
-      }
-
-      const defaultSubj = grade === "GENERAL"
-        ? (state.session.isSchoolAdmin ? "تعميم إداري" : "تعميم عام")
-        : (state.session.isSchoolAdmin ? "تبليغ إداري" : (state.session.subject || "واجب يومي"));
-      const subject = rawSubject || defaultSubj;
-
-      btn.disabled = true;
-      fb.innerHTML = "";
-
-      try {
-        try {
-          await sbRpc("add_announcement_secure", {
-            p_teacher_id: state.session.id,
-            p_pin: null,
-            p_grade: grade,
-            p_section: section,
-            p_subject: subject,
-            p_body: body
-          });
-        } catch (_) {
-          await sbRest("/announcements", {
-            method: "POST",
-            headers: { "Prefer": "return=minimal" },
-            body: JSON.stringify({
-              teacher_id: state.session.id,
-              teacher_name: state.session.name,
-              grade,
-              section,
-              subject,
-              body,
-              comments_closed: false
-            })
-          });
-        }
-
-        document.getElementById("postBodyInput").value = "";
-        fb.innerHTML = `<span class="alert alert-success" style="display:inline-block;margin:0;padding:6px 12px;">تم نشر التبليغ بنجاح.</span>`;
-        await refreshAllData(false);
-      } catch (err) {
-        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:6px 12px;">خطأ أثناء النشر: ${escapeHtml(err.message)}</span>`;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function handleDeletePost(postId) {
-      if (!state.session) return;
-      resetIdleTimer();
-      const post = state.posts.find((p) => p.id === postId);
-      if (!canManagePost(post)) return;
-      if (!confirm("هل أنت متأكد من حذف هذا التبليغ؟")) return;
-
-      try {
-        try {
-          await sbRpc("delete_announcement_secure", {
-            p_announcement_id: postId,
-            p_actor_id: state.session.id
-          });
-        } catch (_) {
-          await sbRest(`/announcements?id=eq.${encodeURIComponent(postId)}`, {
-            method: "DELETE",
-            headers: { "Prefer": "return=minimal" }
-          });
-        }
-        await refreshAllData(false);
-      } catch (err) {
-        alert(`تعذر حذف التبليغ: ${err.message}`);
-      }
-    }
-
-    async function handleToggleComments(postId, closedState) {
-      if (!state.session) return;
-      resetIdleTimer();
-      const post = state.posts.find((p) => p.id === postId);
-      if (!canManagePost(post)) return;
-
-      try {
-        try {
-          await sbRpc("toggle_comments_closed_secure", {
-            p_announcement_id: postId,
-            p_actor_id: state.session.id,
-            p_closed: Boolean(closedState)
-          });
-        } catch (_) {
-          await sbRest(`/announcements?id=eq.${encodeURIComponent(postId)}`, {
-            method: "PATCH",
-            headers: { "Prefer": "return=minimal" },
-            body: JSON.stringify({ comments_closed: Boolean(closedState) })
-          });
-        }
-        await refreshAllData(false);
-      } catch (err) {
-        alert(`تعذر تحديث حالة التعليقات: ${err.message}`);
-      }
-    }
-
-    async function handleAddComment(postId) {
-      if (state.session) resetIdleTimer();
-
-      const bodyEl = document.getElementById(`commentBody-${postId}`);
-      const fbEl = document.getElementById(`commentFeedback-${postId}`);
-      const rawBody = (bodyEl ? bodyEl.value : "").trim();
-
-      if (!rawBody) {
-        fbEl.innerHTML = `<div class="alert alert-danger" style="margin-top:6px;">يرجى كتابة نص التعليق قبل الإرسال.</div>`;
-        return;
-      }
-
-      if (rawBody.length > MAX_COMMENT_LENGTH) {
-        fbEl.innerHTML = `<div class="alert alert-danger" style="margin-top:6px;">الحد الأقصى للتعليق هو ${MAX_COMMENT_LENGTH} حرفاً.</div>`;
-        return;
-      }
-
-      const isTeacherReply = Boolean(state.session);
-      let authorName = "";
-
-      if (isTeacherReply) {
-        const authorEl = document.getElementById(`commentAuthor-${postId}`);
-        authorName = (authorEl ? authorEl.value : "").trim() || state.session.name;
-      } else {
-        if (state.guardianChildren.length === 0) {
-          state.isEditingGuardian = true;
-          renderGuardianSetupCard();
-          return;
-        }
-        authorName = formatGuardianAuthorTag(state.guardianChildren);
-      }
-
-      try {
-        try {
-          await sbRpc("add_teacher_comment_secure", {
-            p_announcement_id: postId,
-            p_author_name: authorName,
-            p_body: rawBody,
-            p_is_teacher_reply: isTeacherReply,
-            p_teacher_id: state.session ? state.session.id : null
-          });
-        } catch (_) {
-          await sbRest("/announcement_comments", {
-            method: "POST",
-            headers: { "Prefer": "return=minimal" },
-            body: JSON.stringify({
-              announcement_id: postId,
-              author_name: authorName,
-              body: rawBody,
-              is_teacher_reply: isTeacherReply,
-              teacher_id: state.session ? state.session.id : null
-            })
-          });
-        }
-
-        state.openComments[postId] = true;
-        await refreshAllData(false);
-      } catch (err) {
-        fbEl.innerHTML = `<div class="alert alert-danger" style="margin-top:6px;">تعذر إرسال التعليق: ${escapeHtml(err.message)}</div>`;
-      }
-    }
-
-    async function handleDeleteComment(postId, commentId) {
-      if (!state.session) return;
-      resetIdleTimer();
-      const post = state.posts.find((p) => p.id === postId);
-      if (!canManagePost(post)) return;
-
-      try {
-        try {
-          await sbRpc("delete_comment_secure", {
-            p_comment_id: commentId,
-            p_actor_id: state.session.id
-          });
-        } catch (_) {
-          await sbRest(`/announcement_comments?id=eq.${encodeURIComponent(commentId)}`, {
-            method: "DELETE",
-            headers: { "Prefer": "return=minimal" }
-          });
-        }
-        state.openComments[postId] = true;
-        await refreshAllData(false);
-      } catch (err) {
-        alert(`تعذر حذف التعليق: ${err.message}`);
-      }
-    }
-
-    async function loadAdminTeachersTable() {
-      if (!state.session || !state.session.isSystemAdmin) return;
-      try {
-        const list = await sbRpc("admin_list_teachers", { p_admin_id: state.session.id });
-        if (Array.isArray(list) && list.length > 0) {
-          const hasSuper = list.some((t) => t.id === SUPER_ADMIN_ID);
-          const fallbackSuper = FALLBACK_ACCOUNTS.find((f) => f.id === SUPER_ADMIN_ID);
-          state.teacherAccounts = hasSuper ? list : [fallbackSuper, ...list];
-        }
-      } catch (_) {}
-
-      const sel = document.getElementById("adminTeacherSelect");
-      const tbody = document.getElementById("adminTeachersTableBody");
-      sel.innerHTML = "";
-      tbody.innerHTML = "";
-
-      state.teacherAccounts.forEach((acc) => {
-        const opt = document.createElement("option");
-        opt.value = acc.id;
-        opt.textContent = `${acc.id} — ${acc.teacher_name}`;
-        sel.appendChild(opt);
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${escapeHtml(acc.id)}</td>
-          <td>${escapeHtml(acc.teacher_name)}</td>
-          <td>${escapeHtml(acc.subject || "")}</td>
-          <td>${escapeHtml(acc.pin || "")}</td>
-          <td>${acc.active === false ? "موقوف" : "نشط"}</td>
-          <td>
-            <button class="btn btn-soft btn-sm" type="button" onclick="selectAdminTeacher('${escapeHtml(acc.id)}')">تعديل</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      fillAdminTeacherForm();
-    }
-
-    function selectAdminTeacher(id) {
-      document.getElementById("adminTeacherSelect").value = id;
-      fillAdminTeacherForm();
-    }
-
-    function fillAdminTeacherForm() {
-      const id = document.getElementById("adminTeacherSelect").value;
-      const acc = state.teacherAccounts.find((t) => t.id === id);
-      if (!acc) return;
-      document.getElementById("adminTeacherNameInput").value = acc.teacher_name || "";
-      document.getElementById("adminTeacherSubjectInput").value = acc.subject || "";
-      document.getElementById("adminTeacherPinInput").value = acc.pin || "";
-      document.getElementById("adminTeacherActiveSelect").value = acc.active === false ? "false" : "true";
-    }
-
-    async function handleAdminSaveTeacher() {
-      if (!state.session || !state.session.isSystemAdmin) return;
-      resetIdleTimer();
-
-      const id = document.getElementById("adminTeacherSelect").value;
-      const name = document.getElementById("adminTeacherNameInput").value.trim();
-      const subject = document.getElementById("adminTeacherSubjectInput").value.trim();
-      const pin = document.getElementById("adminTeacherPinInput").value.trim();
-      const active = document.getElementById("adminTeacherActiveSelect").value === "true";
-      const fb = document.getElementById("adminFeedback");
-
-      if (!name || !pin) {
-        fb.innerHTML = `<div class="alert alert-danger">يرجى إدخال اسم المدرس والرمز السري.</div>`;
-        return;
-      }
-
-      if (id === SUPER_ADMIN_ID) {
-        state.teacherAccounts = state.teacherAccounts.map((acc) =>
-          acc.id === SUPER_ADMIN_ID
-            ? { ...acc, teacher_name: name, subject: subject || "مدير البرنامج", pin, active }
-            : acc
-        );
-        state.session.name = name;
-        document.getElementById("sessionUserTitle").textContent = `مرحباً، ${name}`;
-        fb.innerHTML = `<div class="alert alert-success">تم تحديث بيانات حساب مدير النظام (${escapeHtml(id)}) بنجاح.</div>`;
-        await loadAdminTeachersTable();
-        return;
-      }
-
-      try {
-        await sbRpc("admin_upsert_teacher", {
-          p_admin_id: state.session.id,
-          p_id: id,
-          p_teacher_name: name,
-          p_subject: subject,
-          p_pin: pin,
-          p_active: active
-        });
-        fb.innerHTML = `<div class="alert alert-success">تم حفظ بيانات الحساب (${escapeHtml(id)}) بنجاح.</div>`;
-        await loadAdminTeachersTable();
-      } catch (err) {
-        fb.innerHTML = `<div class="alert alert-danger">تعذر حفظ بيانات الحساب: ${escapeHtml(err.message)}</div>`;
-      }
-    }
-
-    async function refreshAllData(runCleanup = false) {
-      if (runCleanup) {
-        cleanupExpiredDailyPosts();
-      }
-      await fetchPostsAndComments();
-      if (state.mode === "parent") {
-        renderParentListsOnly();
-      } else if (state.session) {
-        renderTeacherPosts();
-      }
-    }
-
-    ["click", "keydown", "scroll", "touchstart"].forEach((evtName) => {
-      window.addEventListener(evtName, () => {
-        if (state.session && state.mode === "teacher") {
-          resetIdleTimer();
-        }
-      }, { passive: true });
-    });
-
-    (async function init() {
-      state.guardianChildren = loadSavedGuardianProfile();
-      renderGuardianSetupCard();
-      renderTeacherPostControls();
-
-      await Promise.all([
-        fetchPostsAndComments(),
-        loadAccountsMetadata()
-      ]);
-      renderParentListsOnly();
-      cleanupExpiredDailyPosts();
-    })();
-  </script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-  </script>
-</body>
-</html>
+      return SECTIONS.includes(val) ? val : SECTIONS
