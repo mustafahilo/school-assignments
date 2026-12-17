@@ -1754,7 +1754,7 @@
         : `<div class="empty-state">لا توجد تبليغات نشطة لعرضها.</div>`;
     }
 
-    async function handlePublishPost() {
+      async function handlePublishPost() {
       if (!state.session) return;
       resetIdleTimer();
 
@@ -1806,6 +1806,25 @@
 
         document.getElementById("postBodyInput").value = "";
         fb.innerHTML = `<span class="alert alert-success" style="display:inline-block;margin:0;padding:6px 12px;">تم نشر التبليغ بنجاح.</span>`;
+
+        fetch(`${SUPABASE_URL}/functions/v1/send-push`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            title: grade === "GENERAL"
+              ? `تعميم: ${subject}`
+              : `تبليغ الصف ${grade} (${section}) - ${subject}`,
+            body: body.slice(0, 160),
+            url: "./",
+            grade,
+            section
+          })
+        }).catch(() => {});
+
         await refreshAllData(false);
       } catch (err) {
         fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:6px 12px;">خطأ أثناء النشر: ${escapeHtml(err.message)}</span>`;
