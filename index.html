@@ -22,16 +22,23 @@
       --primary: #1d4ed8;
       --primary-dark: #1e3a8a;
       --primary-soft: #eff6ff;
+      --parent-btn: #2563eb;
+      --parent-btn-soft: #dbeafe;
+      --staff-btn: #0f766e;
+      --staff-btn-soft: #ccfbf1;
       --accent: #0f766e;
       --accent-dark: #115e59;
       --accent-soft: #f0fdfa;
       --accent-border: #99f6e4;
       --success: #15803d;
       --success-soft: #f0fdf4;
+      --success-border: #86efac;
       --danger: #b91c1c;
       --danger-soft: #fef2f2;
+      --danger-border: #fca5a5;
       --warn: #b45309;
       --warn-soft: #fffbeb;
+      --warn-border: #fcd34d;
       --shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
       --radius: 14px;
     }
@@ -47,7 +54,7 @@
       color: var(--ink);
       min-height: 100vh;
       font-size: 0.91rem;
-      line-height: 1.52;
+      line-height: 1.5;
     }
 
     .container {
@@ -84,32 +91,53 @@
       color: var(--muted);
     }
 
+    /* تمييز بصري واضح بين زر واجهة ولي الأمر وزر دخول المدرسين والإدارة */
     .mode-switch {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       background: var(--surface-soft);
-      padding: 3px;
-      border-radius: 10px;
+      padding: 4px;
+      border-radius: 11px;
       border: 1px solid var(--border);
+      align-items: center;
+      flex-wrap: wrap;
     }
 
     .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
+      border: 1px solid transparent;
       font-family: inherit;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.78rem;
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 8px;
       cursor: pointer;
       transition: all 0.18s ease;
     }
 
-    .mode-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.22);
+    .mode-btn-parent {
+      background: var(--parent-btn-soft);
+      color: var(--primary-dark);
+      border-color: #93c5fd;
+    }
+
+    .mode-btn-parent.active {
+      background: var(--parent-btn);
+      color: #ffffff;
+      border-color: var(--parent-btn);
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .mode-btn-staff {
+      background: var(--staff-btn-soft);
+      color: var(--accent-dark);
+      border-color: #5eead4;
+    }
+
+    .mode-btn-staff.active {
+      background: var(--staff-btn);
+      color: #ffffff;
+      border-color: var(--staff-btn);
+      box-shadow: 0 3px 8px rgba(15, 118, 110, 0.25);
     }
 
     .card {
@@ -210,7 +238,7 @@
     }
 
     textarea {
-      min-height: 88px;
+      min-height: 84px;
       resize: vertical;
     }
 
@@ -325,8 +353,8 @@
     }
 
     .session-bar {
-      background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
       border-radius: 12px;
       padding: 9px 13px;
       display: flex;
@@ -366,6 +394,7 @@
       color: var(--warn);
     }
 
+    /* متابعة النشر اليومي للمدرسين مع تمييز واضح بين من بلّغ ومن لم يبلّغ */
     .tracker-toggle-bar {
       display: flex;
       align-items: center;
@@ -387,15 +416,32 @@
       align-items: center;
     }
 
-    .tracker-box {
-      border: 1px solid var(--border);
+    .tracker-box-posted {
+      border: 1px solid var(--success-border);
+      border-right: 4px solid var(--success);
       border-radius: 10px;
       padding: 9px 11px;
-      background: var(--surface-soft);
+      background: #f6fef9;
+    }
+
+    .tracker-box-posted .tracker-box-title {
+      color: var(--success);
+    }
+
+    .tracker-box-not-posted {
+      border: 1px solid var(--danger-border);
+      border-right: 4px solid var(--danger);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #fff8f8;
+    }
+
+    .tracker-box-not-posted .tracker-box-title {
+      color: var(--danger);
     }
 
     .tracker-box-title {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 800;
       margin: 0 0 6px;
       display: flex;
@@ -413,55 +459,62 @@
       gap: 4px;
     }
 
+    /* لوحة ترحيب مضغوطة ومنضبطة الارتفاع لولي الأمر دون تمدد للأسفل */
     .guardian-welcome-banner {
       background: linear-gradient(90deg, #eff6ff 0%, #f8faff 100%);
       border: 1px solid #bfdbfe;
       border-radius: 12px;
-      padding: 9px 13px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 9px;
       flex-wrap: wrap;
+      min-height: 0;
+      max-height: none;
     }
 
     .guardian-welcome-info {
       min-width: 0;
-      flex: 1 1 240px;
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .guardian-welcome-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: var(--primary-dark);
       margin: 0;
-      line-height: 1.3;
+      line-height: 1.25;
+      white-space: nowrap;
     }
 
     .guardian-students-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      margin-top: 3px;
       align-items: center;
+      margin: 0;
     }
 
     .guardian-actions-row {
       display: flex;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       gap: 5px;
       align-items: center;
       flex-shrink: 0;
     }
 
     @media (max-width: 640px) {
-      .guardian-welcome-banner {
-        flex-direction: column;
-        align-items: stretch;
+      .guardian-welcome-title {
+        white-space: normal;
       }
       .guardian-actions-row {
-        flex-wrap: wrap;
+        width: 100%;
         justify-content: flex-start;
       }
     }
@@ -587,9 +640,10 @@
       border-top: 1px dashed var(--border);
     }
 
+    /* شريط النشر: أزرار الرفع وزر نشر التبليغ في نفس السطر */
     .publish-bar {
       margin-top: 10px;
-      padding: 9px 11px;
+      padding: 8px 11px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 11px;
@@ -600,11 +654,12 @@
       gap: 8px;
     }
 
-    .publish-attachments-group {
+    .publish-inline-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      flex: 1 1 auto;
     }
 
     .publish-submit-group {
@@ -612,6 +667,7 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      margin-right: auto;
     }
 
     .comments-box {
@@ -763,11 +819,11 @@
       </div>
 
       <div class="mode-switch" role="tablist" aria-label="وضع العرض">
-        <button id="tabParent" class="mode-btn active" type="button" onclick="switchMode('parent')">
-          واجهة ولي الأمر
+        <button id="tabParent" class="mode-btn mode-btn-parent active" type="button" onclick="switchMode('parent')">
+          👨‍👩‍👧 واجهة ولي الأمر
         </button>
-        <button id="tabTeacher" class="mode-btn" type="button" onclick="switchMode('teacher')">
-          دخول المدرسين والإدارة
+        <button id="tabTeacher" class="mode-btn mode-btn-staff" type="button" onclick="switchMode('teacher')">
+          🏫 دخول المدرسين والإدارة
         </button>
       </div>
     </header>
@@ -905,7 +961,7 @@
           </div>
 
           <div class="publish-bar">
-            <div class="publish-attachments-group">
+            <div class="publish-inline-controls">
               <label class="btn btn-soft btn-sm" style="cursor: pointer; margin: 0;">
                 📷 تصوير السبورة
                 <input
@@ -943,7 +999,7 @@
 
             <div class="publish-submit-group">
               <span id="publishFeedback"></span>
-              <button id="publishPostBtn" class="btn btn-primary" type="button" onclick="handlePublishPost()">
+              <button id="publishPostBtn" class="btn btn-primary btn-sm" type="button" onclick="handlePublishPost()">
                 نشر التبليغ
               </button>
             </div>
@@ -1005,23 +1061,23 @@
             </div>
 
             <div class="tracker-counters" style="margin-bottom: 9px;">
-              <span id="trackerPostedBadge" class="badge badge-subject">بلّغ اليوم: 0</span>
-              <span id="trackerNotPostedBadge" class="badge badge-closed">لم يبلّغ اليوم: 0</span>
+              <span id="trackerPostedBadge" class="badge badge-subject">✅ بلّغ اليوم: 0</span>
+              <span id="trackerNotPostedBadge" class="badge badge-closed">⏳ لم يبلّغ اليوم: 0</span>
             </div>
 
             <div class="grid-2">
-              <div class="tracker-box">
+              <div class="tracker-box-posted">
                 <div class="tracker-box-title">
-                  <span>من بلّغ اليوم</span>
-                  <span id="trackerPostedSubCount" class="post-date">0 مدرس</span>
+                  <span>✅ من بلّغ اليوم</span>
+                  <span id="trackerPostedSubCount" class="badge badge-subject">0 مدرس</span>
                 </div>
                 <ul id="trackerPostedList" class="tracker-list"></ul>
               </div>
 
-              <div class="tracker-box">
+              <div class="tracker-box-not-posted">
                 <div class="tracker-box-title">
-                  <span>لم يبلّغ اليوم</span>
-                  <span id="trackerNotPostedSubCount" class="post-date">0 مدرس</span>
+                  <span>⏳ لم يبلّغ اليوم</span>
+                  <span id="trackerNotPostedSubCount" class="badge badge-closed">0 مدرس</span>
                 </div>
                 <ul id="trackerNotPostedList" class="tracker-list"></ul>
               </div>
@@ -1311,8 +1367,8 @@
         compactBadge.textContent = `بلّغ: ${postedItems.length} • لم يبلّغ: ${notPostedItems.length}`;
       }
 
-      document.getElementById("trackerPostedBadge").textContent = `بلّغ اليوم: ${postedItems.length}`;
-      document.getElementById("trackerNotPostedBadge").textContent = `لم يبلّغ اليوم: ${notPostedItems.length}`;
+      document.getElementById("trackerPostedBadge").textContent = `✅ بلّغ اليوم: ${postedItems.length}`;
+      document.getElementById("trackerNotPostedBadge").textContent = `⏳ لم يبلّغ اليوم: ${notPostedItems.length}`;
       document.getElementById("trackerPostedSubCount").textContent = `${postedItems.length} مدرس`;
       document.getElementById("trackerNotPostedSubCount").textContent = `${notPostedItems.length} مدرس`;
 
@@ -2487,7 +2543,7 @@
       const section = grade === "GENERAL" ? "" : state.postSection;
 
       if (!body && !state.pendingAttachment) {
-        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:5px 10px;">يرجى كتابة نص التبليغ أو إرفاق ملف.</span>`;
+        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:4px 9px;">يرجى كتابة نص التبليغ أو إرفاق ملف.</span>`;
         return;
       }
 
@@ -2547,7 +2603,7 @@
 
         document.getElementById("postBodyInput").value = "";
         clearPostAttachment();
-        fb.innerHTML = `<span class="alert alert-success" style="display:inline-block;margin:0;padding:5px 10px;">تم نشر التبليغ بنجاح.</span>`;
+        fb.innerHTML = `<span class="alert alert-success" style="display:inline-block;margin:0;padding:4px 9px;">تم نشر التبليغ بنجاح.</span>`;
 
         fetch(`${SUPABASE_URL}/functions/v1/send-push`, {
           method: "POST",
@@ -2569,7 +2625,7 @@
 
         await refreshAllData(false);
       } catch (err) {
-        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:5px 10px;">خطأ أثناء النشر: ${escapeHtml(err.message)}</span>`;
+        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:4px 9px;">خطأ أثناء النشر: ${escapeHtml(err.message)}</span>`;
       } finally {
         btn.disabled = false;
       }
