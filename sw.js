@@ -1,4 +1,4 @@
-const CACHE_NAME = "motafawiqeen-shell-v2";
+const CACHE_NAME = "motafawiqeen-shell-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -31,6 +31,11 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
+
+  // تجاهل أي مخطط غير http أو https مثل chrome-extension://
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    return;
+  }
 
   // عدم تخزين طلبات Supabase نهائياً
   if (url.hostname.includes("supabase.co")) {
