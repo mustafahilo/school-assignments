@@ -22,14 +22,18 @@
       --primary: #1d4ed8;
       --primary-dark: #1e3a8a;
       --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
       --success: #15803d;
       --success-soft: #f0fdf4;
       --danger: #b91c1c;
       --danger-soft: #fef2f2;
       --warn: #b45309;
       --warn-soft: #fffbeb;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-      --radius: 16px;
+      --shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
     }
 
     * {
@@ -39,51 +43,53 @@
     body {
       margin: 0;
       font-family: 'Cairo', sans-serif;
-      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 260px);
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 200px);
       color: var(--ink);
       min-height: 100vh;
-      line-height: 1.65;
+      font-size: 0.91rem;
+      line-height: 1.52;
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
-      padding: 20px 16px 36px;
+      padding: 10px 14px 16px;
     }
 
     .topbar {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px 22px;
+      border-radius: 14px;
+      padding: 9px 15px;
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: var(--primary-dark);
+      line-height: 1.25;
     }
 
     .brand p {
-      margin: 3px 0 0;
-      font-size: 0.9rem;
+      margin: 1px 0 0;
+      font-size: 0.76rem;
       color: var(--muted);
     }
 
     .mode-switch {
       display: flex;
-      gap: 8px;
+      gap: 4px;
       background: var(--surface-soft);
-      padding: 6px;
-      border-radius: 14px;
+      padding: 3px;
+      border-radius: 10px;
       border: 1px solid var(--border);
     }
 
@@ -93,51 +99,71 @@
       color: var(--muted);
       font-family: inherit;
       font-weight: 700;
-      font-size: 0.92rem;
-      padding: 9px 16px;
-      border-radius: 10px;
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
 
     .mode-btn.active {
       background: var(--primary);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.22);
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 13px 15px;
       box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      margin-bottom: 10px;
+    }
+
+    .card-children {
+      border-top: 3px solid var(--primary);
+    }
+
+    .card-general {
+      background: #fcfefd;
+      border-color: var(--accent-border);
+      border-top: 3px solid var(--accent);
     }
 
     .card-title {
-      margin: 0 0 14px;
-      font-size: 1.08rem;
+      margin: 0 0 9px;
+      font-size: 0.95rem;
       font-weight: 800;
       color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .card-general .card-title {
+      color: var(--accent-dark);
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .pin-login-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
-      max-width: 460px;
+      max-width: 440px;
     }
 
     .pin-login-row input[type="password"] {
@@ -145,7 +171,8 @@
     }
 
     @media (max-width: 760px) {
-      .grid-3 {
+      .grid-3,
+      .grid-2 {
         grid-template-columns: 1fr;
       }
       .pin-login-row {
@@ -155,9 +182,9 @@
 
     label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       color: #334155;
     }
 
@@ -167,30 +194,30 @@
     textarea {
       width: 100%;
       font-family: inherit;
-      font-size: 0.95rem;
-      padding: 10px 13px;
+      font-size: 0.86rem;
+      padding: 7px 10px;
       border: 1px solid #cbd5e1;
-      border-radius: 12px;
+      border-radius: 10px;
       background: #fff;
       color: var(--ink);
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.18s, box-shadow 0.18s;
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
     }
 
     textarea {
-      min-height: 110px;
+      min-height: 88px;
       resize: vertical;
     }
 
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 5px;
     }
 
     .chip {
@@ -199,11 +226,11 @@
       color: #334155;
       font-family: inherit;
       font-weight: 700;
-      font-size: 0.88rem;
-      padding: 7px 13px;
+      font-size: 0.76rem;
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
 
     .chip.active {
@@ -216,15 +243,16 @@
       border: none;
       font-family: inherit;
       font-weight: 700;
-      font-size: 0.92rem;
-      padding: 10px 16px;
-      border-radius: 12px;
+      font-size: 0.83rem;
+      padding: 7px 13px;
+      border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: all 0.18s ease;
+      gap: 5px;
+      transition: all 0.16s ease;
+      text-decoration: none;
     }
 
     .btn:disabled {
@@ -264,17 +292,18 @@
     }
 
     .btn-sm {
-      padding: 6px 11px;
-      font-size: 0.82rem;
-      border-radius: 9px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+      white-space: nowrap;
     }
 
     .alert {
-      padding: 12px 15px;
-      border-radius: 12px;
-      font-size: 0.9rem;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.81rem;
       font-weight: 600;
-      margin-top: 12px;
+      margin-top: 7px;
     }
 
     .alert-info {
@@ -298,21 +327,21 @@
     .session-bar {
       background: var(--primary-soft);
       border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      padding: 12px 16px;
+      border-radius: 12px;
+      padding: 9px 13px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .badge {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.71rem;
       font-weight: 800;
     }
 
@@ -322,8 +351,9 @@
     }
 
     .badge-general {
-      background: #f3e8ff;
-      color: #6b21a8;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
     }
 
     .badge-subject {
@@ -336,17 +366,175 @@
       color: var(--warn);
     }
 
+    .tracker-toggle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tracker-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .tracker-counters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tracker-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: var(--surface-soft);
+    }
+
+    .tracker-box-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tracker-list {
+      margin: 0;
+      padding: 0 16px 0 0;
+      font-size: 0.81rem;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .guardian-welcome-banner {
+      background: linear-gradient(90deg, #eff6ff 0%, #f8faff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 9px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+
+    .guardian-welcome-info {
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .guardian-welcome-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .guardian-students-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+      align-items: center;
+    }
+
+    .guardian-actions-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 5px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 640px) {
+      .guardian-welcome-banner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .guardian-actions-row {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+    }
+
     .post-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 7px;
+    }
+
+    .mail-row {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      background: #fff;
+      transition: border-color 0.15s ease;
+    }
+
+    .mail-row:hover {
+      border-color: #cbd5e1;
+    }
+
+    .mail-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      flex-wrap: wrap;
+    }
+
+    .mail-summary-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1 1 300px;
+    }
+
+    .mail-preview-text {
+      font-size: 0.82rem;
+      color: #334155;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 420px;
+    }
+
+    .mail-summary-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .mail-expanded-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
     }
 
     .post-item {
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px 17px;
+      border-radius: 12px;
+      padding: 10px 13px;
       background: #fff;
+    }
+
+    .post-item-general {
+      background: #f9fefd;
+      border-color: #c5ece3;
     }
 
     .post-header {
@@ -354,27 +542,39 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 6px;
+      margin-bottom: 4px;
     }
 
     .post-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .post-date {
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
     .post-body {
       white-space: pre-line;
-      font-size: 0.96rem;
+      font-size: 0.86rem;
       color: #1e293b;
-      margin: 6px 0 10px;
+      margin: 4px 0 7px;
+    }
+
+    .attachment-box {
+      margin: 6px 0 8px;
+    }
+
+    .attachment-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
     }
 
     .post-footer {
@@ -382,34 +582,61 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
+      gap: 6px;
+      padding-top: 6px;
       border-top: 1px dashed var(--border);
     }
 
-    .comments-box {
-      margin-top: 12px;
+    .publish-bar {
+      margin-top: 10px;
+      padding: 9px 11px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .publish-attachments-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .publish-submit-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .comments-box {
+      margin-top: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
     }
 
     .comment-item {
       background: #fff;
       border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-bottom: 8px;
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 5px;
     }
 
     .comment-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 0.82rem;
-      margin-bottom: 4px;
+      gap: 6px;
+      font-size: 0.75rem;
+      margin-bottom: 2px;
     }
 
     .comment-author {
@@ -420,69 +647,44 @@
     .badge-teacher-reply {
       background: #dbeafe;
       color: #1d4ed8;
-      padding: 1px 8px;
+      padding: 1px 6px;
       border-radius: 999px;
-      font-size: 0.73rem;
+      font-size: 0.69rem;
       font-weight: 800;
-      margin-right: 6px;
+      margin-right: 4px;
     }
 
     .comment-form {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 5px;
+      margin-top: 5px;
     }
 
     .comment-form-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .comment-form-row input[type="text"] {
-      flex: 1 1 220px;
-    }
-
-    .guardian-welcome-banner {
-      background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .guardian-welcome-title {
-      font-size: 1.04rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin: 0;
-    }
-
-    .guardian-students-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
+      flex: 1 1 190px;
+      padding: 6px 9px;
+      font-size: 0.82rem;
     }
 
     .child-row-card {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
     }
 
     .child-row-grid {
       display: grid;
       grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 10px;
+      gap: 8px;
       align-items: end;
     }
 
@@ -490,22 +692,25 @@
       .child-row-grid {
         grid-template-columns: 1fr;
       }
+      .mail-preview-text {
+        max-width: 100%;
+      }
     }
 
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.81rem;
     }
 
     th, td {
-      padding: 10px 12px;
+      padding: 7px 10px;
       border-bottom: 1px solid var(--border);
       text-align: right;
       white-space: nowrap;
@@ -518,14 +723,14 @@
     }
 
     .site-footer {
-      margin-top: 28px;
-      padding: 16px 20px;
+      margin-top: 10px;
+      padding: 8px 12px;
       text-align: center;
-      font-size: 0.88rem;
+      font-size: 0.78rem;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 12px;
       box-shadow: var(--shadow);
     }
 
@@ -540,11 +745,11 @@
 
     .empty-state {
       text-align: center;
-      padding: 24px 14px;
+      padding: 14px 10px;
       color: var(--muted);
-      font-size: 0.94rem;
+      font-size: 0.83rem;
       background: var(--surface-soft);
-      border-radius: 12px;
+      border-radius: 10px;
       border: 1px dashed #cbd5e1;
     }
   </style>
@@ -572,13 +777,13 @@
       <div id="guardianSetupCard" class="card">
         <div class="card-title">
           <span>تعريف ولي الأمر واختيار مرحلة وشعبة الأبناء</span>
-          <span class="post-date">يُحفظ لمرة واحدة في جهازك (من طالب إلى 3 طلاب كحد أقصى)</span>
+          <span class="post-date">من طالب إلى 3 طلاب كحد أقصى</span>
         </div>
 
         <div id="guardianDraftRows"></div>
 
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px;">
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             <button id="guardianAddChildBtn" class="btn btn-soft btn-sm" type="button" onclick="addGuardianDraftChild()">
               + إضافة طالب آخر (حتى 3)
             </button>
@@ -586,7 +791,7 @@
               إلغاء التعديل
             </button>
           </div>
-          <button class="btn btn-primary" type="button" onclick="saveGuardianProfile()">
+          <button class="btn btn-primary btn-sm" type="button" onclick="saveGuardianProfile()">
             حفظ وعرض التبليغات
           </button>
         </div>
@@ -596,18 +801,18 @@
 
       <div id="guardianContentArea" class="hidden">
         <div class="guardian-welcome-banner">
-          <div>
+          <div class="guardian-welcome-info">
             <h2 id="guardianWelcomeHeading" class="guardian-welcome-title">مرحباً</h2>
             <div id="guardianChildrenSummary" class="guardian-students-tags"></div>
-            <div style="margin-top: 8px;">
-              <span id="pushStatusBadge" class="badge badge-closed">الإشعارات غير مفعلة</span>
-            </div>
           </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+
+          <div class="guardian-actions-row">
             <button id="enablePushBtn" class="btn btn-primary btn-sm" type="button" onclick="handleEnablePush()">
               🔔 تفعيل الإشعارات
             </button>
-            <button class="btn btn-soft btn-sm" type="button" onclick="refreshAllData(true)">تحديث</button>
+            <button class="btn btn-soft btn-sm" type="button" onclick="refreshAllData(true)">
+              تحديث
+            </button>
             <button class="btn btn-soft btn-sm" type="button" onclick="startGuardianEdit()">
               تعديل بيانات الأبناء
             </button>
@@ -615,16 +820,17 @@
         </div>
         <div id="pushFeedback"></div>
 
-        <div class="card">
+        <div class="card card-children">
           <div class="card-title">
-            <span id="parentChildrenPostsHeading">تبليغات صفوف أبنائي</span>
+            <span id="parentChildrenPostsHeading">تبليغات صفوف أبنائي (الأسبوع الحالي)</span>
             <span id="parentChildrenPostsCount" class="badge badge-grade">0 تبليغ</span>
           </div>
-          <div id="parentChildFilterChips" class="chips" style="margin-bottom: 14px;"></div>
+          <div id="parentChildFilterChips" class="chips" style="margin-bottom: 6px;"></div>
+          <div id="parentSubjectFilterChips" class="chips" style="margin-bottom: 8px;"></div>
           <div id="parentChildrenPosts" class="post-list"></div>
         </div>
 
-        <div class="card">
+        <div class="card card-general">
           <div class="card-title">
             <span>التعميمات العامة والنقاشات مع الإدارة</span>
             <span id="parentGeneralCount" class="badge badge-general">0 تعميم</span>
@@ -664,7 +870,7 @@
         <div class="session-bar">
           <div>
             <strong id="sessionUserTitle">مرحباً</strong>
-            <span id="sessionRoleBadge" class="badge badge-subject" style="margin-right: 6px;">مدرس</span>
+            <span id="sessionRoleBadge" class="badge badge-subject" style="margin-right: 4px;">مدرس</span>
             <div id="sessionTimerText" class="post-date">الجلسة نشطة • تنتهي بعد 30 دقيقة من عدم النشاط</div>
           </div>
           <button class="btn btn-soft btn-sm" type="button" onclick="handleLogout('تم تسجيل الخروج بنجاح.')">تسجيل الخروج</button>
@@ -673,7 +879,7 @@
         <div class="card">
           <div class="card-title">
             <span>نشر تبليغ أو تعميم / نقاش جديد</span>
-            <span class="post-date">التبليغات اليومية للصفوف تُعرض لمدة 7 أيام</span>
+            <span class="post-date">تبليغات الصفوف تُحذف بعد 7 أيام • تبليغات الإدارة تبقى</span>
           </div>
 
           <div class="grid-3">
@@ -689,43 +895,151 @@
 
             <div>
               <label for="postSubjectInput">المادة / العنوان المختصر</label>
-              <input id="postSubjectInput" type="text" maxlength="60" placeholder="مثال: رياضيات أو نقاش مع أولياء الأمور" />
+              <input id="postSubjectInput" type="text" maxlength="60" placeholder="مثال: رياضيات أو نقاش عام" />
             </div>
           </div>
 
-          <div style="margin-top: 14px;">
+          <div style="margin-top: 9px;">
             <label for="postBodyInput">نص التبليغ</label>
             <textarea id="postBodyInput" maxlength="2000" placeholder="اكتب الواجب اليومي أو التعميم أو موضوع النقاش هنا..."></textarea>
           </div>
 
-          <div style="margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <button id="publishPostBtn" class="btn btn-primary" type="button" onclick="handlePublishPost()">نشر التبليغ</button>
-            <span id="publishFeedback"></span>
+          <div class="publish-bar">
+            <div class="publish-attachments-group">
+              <label class="btn btn-soft btn-sm" style="cursor: pointer; margin: 0;">
+                📷 تصوير السبورة
+                <input
+                  id="postCameraInput"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  class="hidden"
+                  onchange="handlePostAttachmentChange(this)"
+                />
+              </label>
+
+              <label class="btn btn-soft btn-sm" style="cursor: pointer; margin: 0;">
+                📎 صورة أو PDF
+                <input
+                  id="postFileInput"
+                  type="file"
+                  accept="image/*,application/pdf,.pdf"
+                  class="hidden"
+                  onchange="handlePostAttachmentChange(this)"
+                />
+              </label>
+
+              <button
+                id="clearAttachmentBtn"
+                class="btn btn-danger btn-sm hidden"
+                type="button"
+                onclick="clearPostAttachment()"
+              >
+                إزالة
+              </button>
+
+              <span id="postAttachmentPreview" class="post-date"></span>
+            </div>
+
+            <div class="publish-submit-group">
+              <span id="publishFeedback"></span>
+              <button id="publishPostBtn" class="btn btn-primary" type="button" onclick="handlePublishPost()">
+                نشر التبليغ
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="card">
+        <div class="card card-children">
           <div class="card-title">
-            <span>التبليغات النشطة الحالية</span>
+            <span>صندوق التبليغات اليومية للصفوف (تُحذف بعد 7 أيام)</span>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-              <label style="display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 0.85rem; cursor: pointer;">
+              <label style="display: inline-flex; align-items: center; gap: 5px; margin: 0; font-size: 0.78rem; cursor: pointer;">
                 <input id="onlyMineCheckbox" type="checkbox" onchange="renderTeacherPosts()" />
                 <span>تبليغاتي فقط</span>
               </label>
               <button class="btn btn-soft btn-sm" type="button" onclick="refreshAllData(true)">تحديث</button>
             </div>
           </div>
-          <div id="teacherPostsList" class="post-list"></div>
+          <div id="teacherClassPostsList" class="post-list"></div>
         </div>
 
-        <!-- لوحة إدارة حسابات المدرسين والرموز (تظهر لمدير النظام فقط) -->
+        <div class="card card-general">
+          <div class="card-title">
+            <span>تبليغات الإدارة والتعميمات العامة</span>
+            <span id="teacherGeneralCountBadge" class="badge badge-general">0 تعميم</span>
+          </div>
+          <div id="teacherGeneralPostsList" class="post-list"></div>
+        </div>
+
+        <div id="dailyTrackerCard" class="card hidden">
+          <div class="tracker-toggle-bar">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong style="font-size: 0.92rem; color: var(--ink);">متابعة النشر اليومي للمدرسين (اليوم فقط)</strong>
+              <span id="trackerSummaryCompact" class="badge badge-grade">بلّغ: 0 • لم يبلّغ: 0</span>
+            </div>
+            <button
+              id="toggleTrackerBtn"
+              class="btn btn-soft btn-sm"
+              type="button"
+              onclick="toggleDailyTrackerPanel()"
+            >
+              📊 فتح المتابعة
+            </button>
+          </div>
+
+          <div id="dailyTrackerBody" class="tracker-body hidden">
+            <div class="grid-2" style="margin-bottom: 10px;">
+              <div>
+                <label for="trackerGradeFilter">تصفية حسب الصف</label>
+                <select id="trackerGradeFilter" onchange="renderDailyTeacherTracker()">
+                  <option value="ALL">كل الصفوف</option>
+                </select>
+              </div>
+              <div>
+                <label for="trackerSubjectFilter">تصفية حسب المادة</label>
+                <select id="trackerSubjectFilter" onchange="renderDailyTeacherTracker()">
+                  <option value="ALL">كل المواد</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="tracker-counters" style="margin-bottom: 9px;">
+              <span id="trackerPostedBadge" class="badge badge-subject">بلّغ اليوم: 0</span>
+              <span id="trackerNotPostedBadge" class="badge badge-closed">لم يبلّغ اليوم: 0</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="tracker-box">
+                <div class="tracker-box-title">
+                  <span>من بلّغ اليوم</span>
+                  <span id="trackerPostedSubCount" class="post-date">0 مدرس</span>
+                </div>
+                <ul id="trackerPostedList" class="tracker-list"></ul>
+              </div>
+
+              <div class="tracker-box">
+                <div class="tracker-box-title">
+                  <span>لم يبلّغ اليوم</span>
+                  <span id="trackerNotPostedSubCount" class="post-date">0 مدرس</span>
+                </div>
+                <ul id="trackerNotPostedList" class="tracker-list"></ul>
+              </div>
+            </div>
+
+            <div class="post-date" style="margin-top: 7px;">
+              ملاحظة: عدم ظهور تبليغ لليوم قد يعود لعدم وجود حصة في هذا اليوم أو لكون الواجب شفهياً.
+            </div>
+          </div>
+        </div>
+
         <div id="adminPanelCard" class="card hidden">
           <div class="card-title">
             <span>إدارة حسابات المدرسين والرموز السرية (50 حساباً)</span>
             <span class="badge badge-general">صلاحية مدير النظام</span>
           </div>
 
-          <div class="grid-3" style="margin-bottom: 14px;">
+          <div class="grid-3" style="margin-bottom: 10px;">
             <div>
               <label for="adminTeacherSelect">اختر الحساب</label>
               <select id="adminTeacherSelect" onchange="fillAdminTeacherForm()"></select>
@@ -736,11 +1050,11 @@
             </div>
             <div>
               <label for="adminTeacherSubjectInput">المادة / التخصص</label>
-              <input id="adminTeacherSubjectInput" type="text" maxlength="60" />
+              <input id="adminTeacherSubjectInput" type="text" maxlength="60" placeholder="مثال: رياضيات" />
             </div>
           </div>
 
-          <div class="grid-3" style="margin-bottom: 14px;">
+          <div class="grid-3" style="margin-bottom: 10px;">
             <div>
               <label for="adminTeacherPinInput">الرمز السري</label>
               <input id="adminTeacherPinInput" type="text" maxlength="20" />
@@ -761,13 +1075,13 @@
 
           <div id="adminFeedback"></div>
 
-          <div class="table-wrap" style="margin-top: 14px;">
+          <div class="table-wrap" style="margin-top: 10px;">
             <table>
               <thead>
                 <tr>
                   <th>المعرّف</th>
                   <th>الاسم</th>
-                  <th>المادة / التخصص</th>
+                  <th>الصفة / التخصص</th>
                   <th>الرمز</th>
                   <th>الحالة</th>
                   <th>إجراء</th>
@@ -789,6 +1103,9 @@
     const SUPABASE_URL = "https://dngdnpvkuvcxmswpetve.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_Q9Ha7RKO2Km3ufHRDgQC-A_LFphe3W_";
     const VAPID_PUBLIC_KEY = "BGZi9YoihrYqT6YcGjRNJIjn3L4P4sdLAZikWJtCQgd5QYJ0R-Z9dvf_nSXhHpECC1JtlxsVTjcaemWH-5pV6aI";
+    const ATTACHMENT_BUCKET = "attachments";
+    const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
+    const IRAQ_OFFSET_MS = 3 * 60 * 60 * 1000;
 
     const GRADES = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"];
     const SECTIONS = ["أ", "ب"];
@@ -825,15 +1142,200 @@
       posts: [],
       commentsByPost: {},
       openComments: {},
+      expandedMail: {},
       guardianChildren: [],
       guardianDraftChildren: [],
       isEditingGuardian: false,
       activeChildFilterIndex: "ALL",
+      activeSubjectFilter: "ALL",
       teacherAccounts: [...FALLBACK_ACCOUNTS],
       session: null,
       idleTimer: null,
-      countdownTimer: null
+      countdownTimer: null,
+      pendingAttachment: null,
+      isTrackerOpen: false
     };
+
+    function formatTeacherRoleTitle(accOrSession) {
+      if (!accOrSession) return "مدرس";
+      if (accOrSession.isSystemAdmin || accOrSession.is_system_admin) return "مدير النظام";
+      if (accOrSession.isSchoolAdmin || accOrSession.id === SCHOOL_ADMIN_ID) return "إدارة المدرسة";
+      const subj = String(accOrSession.subject || "").trim();
+      if (!subj || subj === "مادة دراسية") return "مدرس";
+      return subj.startsWith("مدرس") ? subj : `مدرس ${subj}`;
+    }
+
+    function normalizeSubjectKey(rawSubject) {
+      return String(rawSubject || "")
+        .replace(/^مدرس\s*/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getIraqDayKey(isoString) {
+      const ts = isoString ? Date.parse(isoString) : Date.now();
+      if (Number.isNaN(ts)) return "";
+      const iraqDate = new Date(ts + IRAQ_OFFSET_MS);
+      const y = iraqDate.getUTCFullYear();
+      const m = String(iraqDate.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(iraqDate.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function isPostedTodayIraq(post) {
+      if (!post || !post.created_at) return false;
+      return getIraqDayKey(post.created_at) === getIraqDayKey(new Date().toISOString());
+    }
+
+    function toggleDailyTrackerPanel() {
+      state.isTrackerOpen = !state.isTrackerOpen;
+      const bodyEl = document.getElementById("dailyTrackerBody");
+      const btnEl = document.getElementById("toggleTrackerBtn");
+      if (bodyEl) bodyEl.classList.toggle("hidden", !state.isTrackerOpen);
+      if (btnEl) btnEl.textContent = state.isTrackerOpen ? "إخفاء المتابعة" : "📊 فتح المتابعة";
+      if (state.isTrackerOpen) {
+        renderDailyTeacherTracker();
+      }
+    }
+
+    function populateTrackerFilterOptions(activeTeachers, todayClassPosts) {
+      const gradeSel = document.getElementById("trackerGradeFilter");
+      const subjSel = document.getElementById("trackerSubjectFilter");
+      if (!gradeSel || !subjSel) return;
+
+      const prevGrade = gradeSel.value || "ALL";
+      const prevSubj = subjSel.value || "ALL";
+
+      gradeSel.innerHTML = `<option value="ALL">كل الصفوف</option>` + GRADES.map(
+        (g) => `<option value="${escapeHtml(g)}">الصف ${escapeHtml(g)}</option>`
+      ).join("");
+      gradeSel.value = GRADES.includes(prevGrade) ? prevGrade : "ALL";
+
+      const subjectSet = new Set();
+      for (const acc of activeTeachers) {
+        const key = normalizeSubjectKey(acc.subject);
+        if (key && key !== "مادة دراسية" && key !== "الإدارة") {
+          subjectSet.add(key);
+        }
+      }
+      for (const p of todayClassPosts) {
+        const key = normalizeSubjectKey(p.subject);
+        if (key && key !== "مادة دراسية" && key !== "واجب يومي" && key !== "تبليغ إداري") {
+          subjectSet.add(key);
+        }
+      }
+
+      const sortedSubjects = Array.from(subjectSet).sort((a, b) => a.localeCompare(b, "ar"));
+      subjSel.innerHTML = `<option value="ALL">كل المواد</option>` + sortedSubjects.map(
+        (s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`
+      ).join("");
+      subjSel.value = sortedSubjects.includes(prevSubj) ? prevSubj : "ALL";
+    }
+
+    function renderDailyTeacherTracker() {
+      const card = document.getElementById("dailyTrackerCard");
+      if (!card) return;
+
+      const canViewTracker = Boolean(state.session && (state.session.isSchoolAdmin || state.session.isSystemAdmin));
+      card.classList.toggle("hidden", !canViewTracker);
+      if (!canViewTracker) return;
+
+      const activeTeachers = (state.teacherAccounts || []).filter((acc) => {
+        if (!acc || acc.active === false) return false;
+        if (acc.id === SUPER_ADMIN_ID || acc.id === SCHOOL_ADMIN_ID) return false;
+        if (acc.is_system_admin || acc.is_admin) return false;
+        return true;
+      });
+
+      const todayClassPosts = filterActivePosts(state.posts).filter(
+        (p) => p.grade && p.grade !== "GENERAL" && isPostedTodayIraq(p)
+      );
+
+      populateTrackerFilterOptions(activeTeachers, todayClassPosts);
+
+      const selectedGrade = (document.getElementById("trackerGradeFilter")?.value) || "ALL";
+      const selectedSubject = (document.getElementById("trackerSubjectFilter")?.value) || "ALL";
+
+      const filteredPosts = todayClassPosts.filter((p) => {
+        const pGrade = normalizeGradeValue(p.grade);
+        if (selectedGrade !== "ALL" && pGrade !== selectedGrade) return false;
+        if (selectedSubject !== "ALL") {
+          const pSubj = normalizeSubjectKey(p.subject);
+          if (pSubj !== selectedSubject) return false;
+        }
+        return true;
+      });
+
+      const postsByTeacherId = new Map();
+      for (const p of filteredPosts) {
+        if (!p.teacher_id) continue;
+        if (!postsByTeacherId.has(p.teacher_id)) {
+          postsByTeacherId.set(p.teacher_id, []);
+        }
+        postsByTeacherId.get(p.teacher_id).push(p);
+      }
+
+      const candidateTeachers = activeTeachers.filter((acc) => {
+        if (selectedSubject !== "ALL") {
+          const accSubj = normalizeSubjectKey(acc.subject);
+          const hasMatchingPost = postsByTeacherId.has(acc.id);
+          return accSubj === selectedSubject || hasMatchingPost;
+        }
+        return true;
+      });
+
+      const postedItems = [];
+      const notPostedItems = [];
+
+      for (const acc of candidateTeachers) {
+        const list = postsByTeacherId.get(acc.id) || [];
+        const roleLabel = formatTeacherRoleTitle(acc);
+        if (list.length > 0) {
+          postedItems.push({
+            id: acc.id,
+            name: acc.teacher_name || acc.id,
+            roleLabel,
+            count: list.length
+          });
+        } else {
+          notPostedItems.push({
+            id: acc.id,
+            name: acc.teacher_name || acc.id,
+            roleLabel
+          });
+        }
+      }
+
+      const compactBadge = document.getElementById("trackerSummaryCompact");
+      if (compactBadge) {
+        compactBadge.textContent = `بلّغ: ${postedItems.length} • لم يبلّغ: ${notPostedItems.length}`;
+      }
+
+      document.getElementById("trackerPostedBadge").textContent = `بلّغ اليوم: ${postedItems.length}`;
+      document.getElementById("trackerNotPostedBadge").textContent = `لم يبلّغ اليوم: ${notPostedItems.length}`;
+      document.getElementById("trackerPostedSubCount").textContent = `${postedItems.length} مدرس`;
+      document.getElementById("trackerNotPostedSubCount").textContent = `${notPostedItems.length} مدرس`;
+
+      const postedUl = document.getElementById("trackerPostedList");
+      postedUl.innerHTML = postedItems.length
+        ? postedItems.map((item) => `
+            <li>
+              <strong>${escapeHtml(item.name)}</strong>
+              <span class="post-date">(${escapeHtml(item.roleLabel)} • ${item.count} ${item.count === 1 ? "تبليغ" : "تبليغات"})</span>
+            </li>
+          `).join("")
+        : `<li class="post-date" style="list-style:none;padding:0;">لا يوجد تبليغ مسجل اليوم وفق التصفية المختارة.</li>`;
+
+      const notPostedUl = document.getElementById("trackerNotPostedList");
+      notPostedUl.innerHTML = notPostedItems.length
+        ? notPostedItems.map((item) => `
+            <li>
+              <strong>${escapeHtml(item.name)}</strong>
+              <span class="post-date">(${escapeHtml(item.roleLabel)})</span>
+            </li>
+          `).join("")
+        : `<li class="post-date" style="list-style:none;padding:0;">جميع المدرسين المشمولين نشروا تبليغاً اليوم.</li>`;
+    }
 
     function urlBase64ToUint8Array(base64String) {
       const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -843,20 +1345,17 @@
     }
 
     async function refreshPushUiStatus() {
-      const badge = document.getElementById("pushStatusBadge");
       const btn = document.getElementById("enablePushBtn");
-      if (!badge || !btn) return;
+      if (!btn) return;
 
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-        badge.textContent = "المتصفح لا يدعم الإشعارات";
-        badge.className = "badge badge-closed";
+        btn.textContent = "🔔 تفعيل الإشعارات";
         btn.disabled = true;
         return;
       }
 
       if (Notification.permission === "denied") {
-        badge.textContent = "الإشعارات محظورة من المتصفح";
-        badge.className = "badge badge-closed";
+        btn.textContent = "🔔 تفعيل الإشعارات";
         return;
       }
 
@@ -864,13 +1363,11 @@
         const reg = await navigator.serviceWorker.ready;
         const sub = await reg.pushManager.getSubscription();
         if (sub && Notification.permission === "granted") {
-          badge.textContent = "الإشعارات الفورية مفعّلة على هذا الجهاز";
-          badge.className = "badge badge-subject";
-          btn.textContent = "🔔 تحديث اشتراك الإشعارات";
-        } else {
-          badge.textContent = "الإشعارات غير مفعلة";
-          badge.className = "badge badge-closed";
           btn.textContent = "🔔 تفعيل الإشعارات";
+          btn.className = "btn btn-soft btn-sm";
+        } else {
+          btn.textContent = "🔔 تفعيل الإشعارات";
+          btn.className = "btn btn-primary btn-sm";
         }
       } catch (_) {}
     }
@@ -1013,6 +1510,7 @@
 
       state.guardianChildren = normalized;
       state.activeChildFilterIndex = "ALL";
+      state.activeSubjectFilter = "ALL";
       try {
         localStorage.setItem(GUARDIAN_PROFILE_KEY, JSON.stringify(normalized));
       } catch (_) {}
@@ -1078,7 +1576,7 @@
 
         const removeBtnHtml = state.guardianDraftChildren.length > 1
           ? `<button class="btn btn-danger btn-sm" type="button" onclick="removeGuardianDraftChild(${idx})">حذف</button>`
-          : `<span class="post-date" style="padding: 6px 4px;">طالب أساسي</span>`;
+          : `<span class="post-date" style="padding: 5px 4px;">طالب أساسي</span>`;
 
         const orderLabel = idx === 0 ? "الأول" : idx === 1 ? "الثاني" : "الثالث";
 
@@ -1196,6 +1694,7 @@
       renderParentListsOnly();
     }
 
+    /* التبليغات اليومية للصفوف تُحذف بعد 7 أيام بينما تبليغات الإدارة تبقى */
     function isDailyPostExpired(post) {
       if (!post || post.grade === "GENERAL") return false;
       const createdTime = Date.parse(post.created_at || post.createdAt || "");
@@ -1212,7 +1711,6 @@
       const d = new Date(isoString);
       if (Number.isNaN(d.getTime())) return "";
       return d.toLocaleString("ar-IQ", {
-        year: "numeric",
         month: "short",
         day: "numeric",
         hour: "2-digit",
@@ -1331,7 +1829,7 @@
     function applyTeacherDefaultSubjectIfNeeded(forceFill = false) {
       if (!state.session || state.session.isSystemAdmin || state.session.id === SCHOOL_ADMIN_ID) return;
       const subjInput = document.getElementById("postSubjectInput");
-      if (!subjInput || !state.session.subject) return;
+      if (!subjInput || !state.session.subject || state.session.subject === "مادة دراسية") return;
       if (forceFill || !subjInput.value.trim()) {
         subjInput.value = state.session.subject;
       }
@@ -1340,38 +1838,43 @@
     function startSession(userObj) {
       const isSystemAdmin = isSystemAdminAccount(userObj);
       const isSchoolAdmin = !isSystemAdmin && (userObj.id === SCHOOL_ADMIN_ID || Boolean(userObj.is_admin));
+      const roleTitle = formatTeacherRoleTitle({
+        ...userObj,
+        isSystemAdmin,
+        isSchoolAdmin
+      });
 
       state.session = {
         id: userObj.id,
         name: userObj.teacher_name || userObj.name || userObj.id,
         subject: userObj.subject || "",
+        roleTitle,
         isSystemAdmin,
         isSchoolAdmin,
         isAdmin: isSystemAdmin,
         expiresAt: Date.now() + SESSION_IDLE_MS
       };
 
+      state.isTrackerOpen = false;
+      const bodyEl = document.getElementById("dailyTrackerBody");
+      const btnEl = document.getElementById("toggleTrackerBtn");
+      if (bodyEl) bodyEl.classList.add("hidden");
+      if (btnEl) btnEl.textContent = "📊 فتح المتابعة";
+
       document.getElementById("loginCard").classList.add("hidden");
       document.getElementById("dashboardArea").classList.remove("hidden");
 
       document.getElementById("sessionUserTitle").textContent = `مرحباً، ${state.session.name}`;
       const roleBadge = document.getElementById("sessionRoleBadge");
-
-      if (state.session.isSystemAdmin) {
-        roleBadge.textContent = "مدير النظام";
-        roleBadge.className = "badge badge-general";
-      } else if (state.session.isSchoolAdmin) {
-        roleBadge.textContent = "إدارة المدرسة";
-        roleBadge.className = "badge badge-grade";
-      } else {
-        roleBadge.textContent = state.session.subject ? `تخصص: ${state.session.subject}` : "مدرس";
-        roleBadge.className = "badge badge-subject";
-      }
+      roleBadge.textContent = roleTitle;
+      roleBadge.className = isSystemAdmin
+        ? "badge badge-general"
+        : (isSchoolAdmin ? "badge badge-grade" : "badge badge-subject");
 
       const subjInput = document.getElementById("postSubjectInput");
       if (state.session.isSchoolAdmin) {
         subjInput.value = "تعميم إداري";
-      } else if (!state.session.isSystemAdmin && state.session.subject) {
+      } else if (!state.session.isSystemAdmin && state.session.subject && state.session.subject !== "مادة دراسية") {
         subjInput.value = state.session.subject;
       } else {
         subjInput.value = "";
@@ -1383,6 +1886,7 @@
       state.countdownTimer = setInterval(updateSessionTimerText, 15000);
       resetIdleTimer();
 
+      renderDailyTeacherTracker();
       renderTeacherPosts();
       if (state.session.isSystemAdmin) {
         loadAdminTeachersTable();
@@ -1391,9 +1895,13 @@
 
     function handleLogout(message = "") {
       state.session = null;
+      state.isTrackerOpen = false;
       clearTimeout(state.idleTimer);
       clearInterval(state.countdownTimer);
+      clearPostAttachment();
 
+      document.getElementById("dailyTrackerCard").classList.add("hidden");
+      document.getElementById("dailyTrackerBody").classList.add("hidden");
       document.getElementById("dashboardArea").classList.add("hidden");
       document.getElementById("adminPanelCard").classList.add("hidden");
       document.getElementById("loginCard").classList.remove("hidden");
@@ -1467,6 +1975,7 @@
         }, 50);
       } else {
         resetIdleTimer();
+        renderDailyTeacherTracker();
         renderTeacherPosts();
       }
     }
@@ -1522,6 +2031,28 @@
       return post.teacher_id === state.session.id;
     }
 
+    function renderAttachmentBlock(post) {
+      if (!post.attachment_url) return "";
+      const safeUrl = escapeHtml(post.attachment_url);
+      const isPdf = post.attachment_type === "pdf" || /\.pdf(\?|$)/i.test(post.attachment_url);
+      if (isPdf) {
+        return `
+          <div class="attachment-box">
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm">
+              📄 فتح / تحميل ملف PDF المرفق
+            </a>
+          </div>
+        `;
+      }
+      return `
+        <div class="attachment-box">
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="اضغط لفتح الصورة بالحجم الكامل">
+            <img src="${safeUrl}" alt="صورة مرفقة بالتبليغ" class="attachment-img" loading="lazy" />
+          </a>
+        </div>
+      `;
+    }
+
     function renderPostCard(post, options = {}) {
       const isGeneral = post.grade === "GENERAL";
       const comments = state.commentsByPost[post.id] || [];
@@ -1530,7 +2061,7 @@
       const manageable = canManagePost(post);
 
       const targetBadge = isGeneral
-        ? `<span class="badge badge-general">تعميم / نقاش عام</span>`
+        ? `<span class="badge badge-general">إدارة / تعميم عام</span>`
         : `<span class="badge badge-grade">الصف ${escapeHtml(post.grade)} — شعبة ${escapeHtml(post.section || "")}</span>`;
 
       const subjectBadge = post.subject
@@ -1539,6 +2070,7 @@
 
       const authorLabel = post.teacher_name ? `الناشر: ${escapeHtml(post.teacher_name)}` : "";
       const closedBadge = isClosed ? `<span class="badge badge-closed">التعليقات مغلقة</span>` : "";
+      const attachTag = post.attachment_url ? `<span class="badge badge-grade">📎 مرفق</span>` : "";
 
       let manageButtonsHtml = "";
       if (options.showManageControls) {
@@ -1559,28 +2091,99 @@
       const commentsHtml = isOpen ? renderCommentsSection(post) : "";
 
       return `
-        <article class="post-item">
+        <article class="post-item ${isGeneral ? "post-item-general" : ""}">
           <div class="post-header">
             <div class="post-meta">
               ${targetBadge}
               ${subjectBadge}
+              ${attachTag}
               ${closedBadge}
               ${authorLabel ? `<span class="post-date">${authorLabel}</span>` : ""}
             </div>
             <span class="post-date">${escapeHtml(formatDateAr(post.created_at))}</span>
           </div>
           <div class="post-body">${escapeHtml(post.body)}</div>
+          ${renderAttachmentBlock(post)}
           <div class="post-footer">
             <button class="btn btn-soft btn-sm" type="button" onclick="toggleCommentsBox('${escapeHtml(post.id)}')">
               💬 استفسارات ومناقشات (${comments.length})
             </button>
-            <div style="display: flex; gap: 6px; align-items: center;">
+            <div style="display: flex; gap: 5px; align-items: center;">
               ${manageButtonsHtml}
             </div>
           </div>
           ${commentsHtml}
         </article>
       `;
+    }
+
+    function renderMailRowCard(post) {
+      const comments = state.commentsByPost[post.id] || [];
+      const isExpanded = Boolean(state.expandedMail[post.id] || state.openComments[post.id]);
+      const isClosed = Boolean(post.comments_closed);
+      const manageable = canManagePost(post);
+
+      const firstLine = String(post.body || "").split("\n")[0].trim();
+      const preview = firstLine.length > 85 ? `${firstLine.slice(0, 85)}...` : firstLine;
+
+      const manageButtonsHtml = manageable
+        ? `
+          <button class="btn btn-warn btn-sm" type="button" onclick="event.stopPropagation(); handleToggleComments('${escapeHtml(post.id)}', ${!isClosed})">
+            ${isClosed ? "فتح" : "إغلاق"}
+          </button>
+          <button class="btn btn-danger btn-sm" type="button" onclick="event.stopPropagation(); handleDeletePost('${escapeHtml(post.id)}')">
+            حذف
+          </button>
+        `
+        : `<span class="post-date">زميل</span>`;
+
+      const expandedHtml = isExpanded
+        ? `
+          <div class="mail-expanded-body">
+            <div class="post-body">${escapeHtml(post.body)}</div>
+            ${renderAttachmentBlock(post)}
+            <div class="post-footer">
+              <div class="post-date">الناشر: ${escapeHtml(post.teacher_name || "")} ${isClosed ? "• التعليقات مغلقة" : ""}</div>
+              <div style="display: flex; gap: 5px; align-items: center;">
+                <button class="btn btn-soft btn-sm" type="button" onclick="toggleCommentsBox('${escapeHtml(post.id)}')">
+                  💬 استفسارات (${comments.length})
+                </button>
+                ${manageButtonsHtml}
+              </div>
+            </div>
+            ${renderCommentsSection(post)}
+          </div>
+        `
+        : "";
+
+      return `
+        <article class="mail-row">
+          <div class="mail-summary" onclick="toggleMailRow('${escapeHtml(post.id)}')">
+            <div class="mail-summary-main">
+              <span class="badge badge-grade">الصف ${escapeHtml(post.grade)} — ${escapeHtml(post.section || "")}</span>
+              <span class="badge badge-subject">${escapeHtml(post.subject || "تبليغ")}</span>
+              ${post.attachment_url ? `<span class="badge badge-grade">📎</span>` : ""}
+              <span class="mail-preview-text">${escapeHtml(preview)}</span>
+            </div>
+            <div class="mail-summary-meta">
+              <span class="post-date">💬 ${comments.length}</span>
+              <span class="post-date">${escapeHtml(formatDateAr(post.created_at))}</span>
+              <button class="btn btn-soft btn-sm" type="button" onclick="event.stopPropagation(); toggleMailRow('${escapeHtml(post.id)}')">
+                ${isExpanded ? "طي" : "فتح"}
+              </button>
+            </div>
+          </div>
+          ${expandedHtml}
+        </article>
+      `;
+    }
+
+    function toggleMailRow(postId) {
+      state.expandedMail[postId] = !state.expandedMail[postId];
+      if (!state.expandedMail[postId]) {
+        state.openComments[postId] = false;
+      }
+      renderTeacherPosts();
     }
 
     function renderCommentsSection(post) {
@@ -1607,11 +2210,11 @@
                   </div>
                   ${deleteBtn}
                 </div>
-                <div style="font-size: 0.9rem; color: #1e293b;">${escapeHtml(c.body)}</div>
+                <div style="font-size: 0.84rem; color: #1e293b;">${escapeHtml(c.body)}</div>
               </div>
             `;
           }).join("")
-        : `<div class="post-date" style="margin-bottom: 8px;">لا توجد تعليقات أو ردود بعد على هذا التبليغ.</div>`;
+        : `<div class="post-date" style="margin-bottom: 6px;">لا توجد تعليقات أو ردود بعد على هذا التبليغ.</div>`;
 
       let formHtml = "";
       if (isClosed && !manageable) {
@@ -1632,7 +2235,7 @@
         formHtml = `
           <div class="comment-form">
             <div class="comment-form-row">
-              <input type="text" readonly value="${escapeHtml(guardianTag)}" style="max-width: 310px; background: var(--primary-soft); color: var(--primary-dark); font-weight: 700;" />
+              <input type="text" readonly value="${escapeHtml(guardianTag)}" style="max-width: 290px; background: var(--primary-soft); color: var(--primary-dark); font-weight: 700;" />
               <input id="commentBody-${escapeHtml(post.id)}" type="text" maxlength="${MAX_COMMENT_LENGTH}" placeholder="اكتب تعليقك أو مشاركتك في النقاش (حتى 250 حرفاً)..." onkeydown="if(event.key==='Enter') handleAddComment('${escapeHtml(post.id)}')" />
               <button class="btn btn-primary btn-sm" type="button" onclick="handleAddComment('${escapeHtml(post.id)}')">إرسال التعليق</button>
             </div>
@@ -1651,6 +2254,9 @@
 
     function toggleCommentsBox(postId) {
       state.openComments[postId] = !state.openComments[postId];
+      if (state.openComments[postId]) {
+        state.expandedMail[postId] = true;
+      }
       if (state.mode === "parent") {
         renderParentListsOnly();
       } else {
@@ -1683,6 +2289,7 @@
           String(state.activeChildFilterIndex),
           (val) => {
             state.activeChildFilterIndex = val === "ALL" ? "ALL" : Number(val);
+            state.activeSubjectFilter = "ALL";
             renderParentListsOnly();
           }
         );
@@ -1706,18 +2313,51 @@
         ? state.guardianChildren
         : [state.guardianChildren[state.activeChildFilterIndex]].filter(Boolean);
 
-      const childrenPosts = activePosts.filter((p) => {
+      const allChildClassPosts = activePosts.filter((p) => {
         if (!p.grade || p.grade === "GENERAL") return false;
         const pGrade = normalizeGradeValue(p.grade);
         const pSection = normalizeSectionValue(p.section || SECTIONS[0]);
         return targetsToMatch.some((t) => t.grade === pGrade && t.section === pSection);
       });
 
+      const subjects = Array.from(
+        new Set(allChildClassPosts.map((p) => String(p.subject || "").trim()).filter(Boolean))
+      );
+
+      const subjectChipsEl = document.getElementById("parentSubjectFilterChips");
+      if (subjects.length > 1) {
+        subjectChipsEl.classList.remove("hidden");
+        if (state.activeSubjectFilter !== "ALL" && !subjects.includes(state.activeSubjectFilter)) {
+          state.activeSubjectFilter = "ALL";
+        }
+        const subjectItems = [
+          { value: "ALL", label: `كل المواد (${allChildClassPosts.length})` },
+          ...subjects.map((subj) => ({ value: subj, label: subj }))
+        ];
+        renderChipsGroup(
+          "parentSubjectFilterChips",
+          subjectItems,
+          state.activeSubjectFilter,
+          (val) => {
+            state.activeSubjectFilter = val;
+            renderParentListsOnly();
+          }
+        );
+      } else {
+        subjectChipsEl.classList.add("hidden");
+        subjectChipsEl.innerHTML = "";
+        state.activeSubjectFilter = "ALL";
+      }
+
+      const childrenPosts = state.activeSubjectFilter === "ALL"
+        ? allChildClassPosts
+        : allChildClassPosts.filter((p) => String(p.subject || "").trim() === state.activeSubjectFilter);
+
       const generalPosts = activePosts.filter((p) => p.grade === "GENERAL");
 
       const headingPostsEl = document.getElementById("parentChildrenPostsHeading");
       if (state.activeChildFilterIndex === "ALL") {
-        headingPostsEl.textContent = "تبليغات صفوف أبنائي";
+        headingPostsEl.textContent = "تبليغات صفوف أبنائي (الأسبوع الحالي)";
       } else {
         const selectedChild = state.guardianChildren[state.activeChildFilterIndex];
         headingPostsEl.textContent = selectedChild
@@ -1741,20 +2381,101 @@
 
     function renderTeacherPosts() {
       if (!state.session) return;
+      renderDailyTeacherTracker();
       const onlyMine = document.getElementById("onlyMineCheckbox").checked;
-      let list = filterActivePosts(state.posts);
+      const activePosts = filterActivePosts(state.posts);
 
+      let classPosts = activePosts.filter((p) => p.grade !== "GENERAL");
       if (onlyMine) {
-        list = list.filter((p) => p.teacher_id === state.session.id);
+        classPosts = classPosts.filter((p) => p.teacher_id === state.session.id);
       }
 
-      const container = document.getElementById("teacherPostsList");
-      container.innerHTML = list.length
-        ? list.map((p) => renderPostCard(p, { showManageControls: true })).join("")
-        : `<div class="empty-state">لا توجد تبليغات نشطة لعرضها.</div>`;
+      const generalPosts = activePosts.filter((p) => p.grade === "GENERAL");
+
+      const classContainer = document.getElementById("teacherClassPostsList");
+      classContainer.innerHTML = classPosts.length
+        ? classPosts.map((p) => renderMailRowCard(p)).join("")
+        : `<div class="empty-state">لا توجد تبليغات صفوف نشطة لعرضها.</div>`;
+
+      document.getElementById("teacherGeneralCountBadge").textContent = `${generalPosts.length} تعميم`;
+      const generalContainer = document.getElementById("teacherGeneralPostsList");
+      generalContainer.innerHTML = generalPosts.length
+        ? generalPosts.map((p) => renderPostCard(p, { showManageControls: true })).join("")
+        : `<div class="empty-state">لا توجد تعميمات عامة أو تبليغات إدارية منشورة حالياً.</div>`;
     }
 
-      async function handlePublishPost() {
+    function handlePostAttachmentChange(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      const isImage = file.type.startsWith("image/");
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+
+      if (!isImage && !isPdf) {
+        alert("يرجى اختيار صورة أو ملف PDF فقط.");
+        inputEl.value = "";
+        return;
+      }
+
+      if (file.size > MAX_ATTACHMENT_BYTES) {
+        alert("حجم الملف يتجاوز 8 MB. يرجى اختيار ملف أصغر.");
+        inputEl.value = "";
+        return;
+      }
+
+      state.pendingAttachment = file;
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      document.getElementById("postAttachmentPreview").textContent = `📎 ${file.name} (${sizeKb} KB)`;
+      document.getElementById("clearAttachmentBtn").classList.remove("hidden");
+    }
+
+    function clearPostAttachment() {
+      state.pendingAttachment = null;
+      const cam = document.getElementById("postCameraInput");
+      const fil = document.getElementById("postFileInput");
+      const prev = document.getElementById("postAttachmentPreview");
+      const clr = document.getElementById("clearAttachmentBtn");
+      if (cam) cam.value = "";
+      if (fil) fil.value = "";
+      if (prev) prev.textContent = "";
+      if (clr) clr.classList.add("hidden");
+    }
+
+    async function uploadAttachmentToStorage(file) {
+      const extMatch = (file.name || "").match(/\.[a-zA-Z0-9]+$/);
+      const ext = extMatch ? extMatch[0].toLowerCase() : (file.type === "application/pdf" ? ".pdf" : ".jpg");
+      const safeUser = encodeURIComponent(state.session ? state.session.id : "user");
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`;
+      const objectPath = `${safeUser}/${fileName}`;
+
+      const res = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/${encodeURIComponent(ATTACHMENT_BUCKET)}/${objectPath}`,
+        {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "Content-Type": file.type || "application/octet-stream",
+            "x-upsert": "false"
+          },
+          body: file
+        }
+      );
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`تعذر رفع المرفق: ${errText}`);
+      }
+
+      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${ATTACHMENT_BUCKET}/${objectPath}`;
+      const isPdf = file.type === "application/pdf" || ext === ".pdf";
+      return {
+        url: publicUrl,
+        type: isPdf ? "pdf" : "image"
+      };
+    }
+
+    async function handlePublishPost() {
       if (!state.session) return;
       resetIdleTimer();
 
@@ -1765,47 +2486,68 @@
       const grade = state.postGrade;
       const section = grade === "GENERAL" ? "" : state.postSection;
 
-      if (!body) {
-        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:6px 12px;">يرجى كتابة نص التبليغ.</span>`;
+      if (!body && !state.pendingAttachment) {
+        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:5px 10px;">يرجى كتابة نص التبليغ أو إرفاق ملف.</span>`;
         return;
       }
 
       const defaultSubj = grade === "GENERAL"
         ? (state.session.isSchoolAdmin ? "تعميم إداري" : "تعميم عام")
-        : (state.session.isSchoolAdmin ? "تبليغ إداري" : (state.session.subject || "واجب يومي"));
+        : (state.session.isSchoolAdmin ? "تبليغ إداري" : (state.session.subject && state.session.subject !== "مادة دراسية" ? state.session.subject : "واجب يومي"));
       const subject = rawSubject || defaultSubj;
+      const finalBody = body || (state.pendingAttachment ? "مرفق تعليمي / صورة سبورة" : "");
 
       btn.disabled = true;
       fb.innerHTML = "";
 
       try {
-        try {
-          await sbRpc("add_announcement_secure", {
-            p_teacher_id: state.session.id,
-            p_pin: null,
-            p_grade: grade,
-            p_section: section,
-            p_subject: subject,
-            p_body: body
-          });
-        } catch (_) {
+        let attachmentInfo = null;
+        if (state.pendingAttachment) {
+          attachmentInfo = await uploadAttachmentToStorage(state.pendingAttachment);
+        }
+
+        const payload = {
+          teacher_id: state.session.id,
+          teacher_name: state.session.name,
+          grade,
+          section,
+          subject,
+          body: finalBody,
+          comments_closed: false
+        };
+        if (attachmentInfo) {
+          payload.attachment_url = attachmentInfo.url;
+          payload.attachment_type = attachmentInfo.type;
+        }
+
+        if (!attachmentInfo) {
+          try {
+            await sbRpc("add_announcement_secure", {
+              p_teacher_id: state.session.id,
+              p_pin: null,
+              p_grade: grade,
+              p_section: section,
+              p_subject: subject,
+              p_body: finalBody
+            });
+          } catch (_) {
+            await sbRest("/announcements", {
+              method: "POST",
+              headers: { "Prefer": "return=minimal" },
+              body: JSON.stringify(payload)
+            });
+          }
+        } else {
           await sbRest("/announcements", {
             method: "POST",
             headers: { "Prefer": "return=minimal" },
-            body: JSON.stringify({
-              teacher_id: state.session.id,
-              teacher_name: state.session.name,
-              grade,
-              section,
-              subject,
-              body,
-              comments_closed: false
-            })
+            body: JSON.stringify(payload)
           });
         }
 
         document.getElementById("postBodyInput").value = "";
-        fb.innerHTML = `<span class="alert alert-success" style="display:inline-block;margin:0;padding:6px 12px;">تم نشر التبليغ بنجاح.</span>`;
+        clearPostAttachment();
+        fb.innerHTML = `<span class="alert alert-success" style="display:inline-block;margin:0;padding:5px 10px;">تم نشر التبليغ بنجاح.</span>`;
 
         fetch(`${SUPABASE_URL}/functions/v1/send-push`, {
           method: "POST",
@@ -1818,7 +2560,7 @@
             title: grade === "GENERAL"
               ? `تعميم: ${subject}`
               : `تبليغ الصف ${grade} (${section}) - ${subject}`,
-            body: body.slice(0, 160),
+            body: finalBody.slice(0, 160),
             url: "./",
             grade,
             section
@@ -1827,7 +2569,7 @@
 
         await refreshAllData(false);
       } catch (err) {
-        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:6px 12px;">خطأ أثناء النشر: ${escapeHtml(err.message)}</span>`;
+        fb.innerHTML = `<span class="alert alert-danger" style="display:inline-block;margin:0;padding:5px 10px;">خطأ أثناء النشر: ${escapeHtml(err.message)}</span>`;
       } finally {
         btn.disabled = false;
       }
@@ -1940,6 +2682,7 @@
         }
 
         state.openComments[postId] = true;
+        state.expandedMail[postId] = true;
         await refreshAllData(false);
       } catch (err) {
         fbEl.innerHTML = `<div class="alert alert-danger" style="margin-top:6px;">تعذر إرسال التعليق: ${escapeHtml(err.message)}</div>`;
@@ -1965,6 +2708,7 @@
           });
         }
         state.openComments[postId] = true;
+        state.expandedMail[postId] = true;
         await refreshAllData(false);
       } catch (err) {
         alert(`تعذر حذف التعليق: ${err.message}`);
@@ -1982,6 +2726,8 @@
         }
       } catch (_) {}
 
+      renderDailyTeacherTracker();
+
       const sel = document.getElementById("adminTeacherSelect");
       const tbody = document.getElementById("adminTeachersTableBody");
       sel.innerHTML = "";
@@ -1990,14 +2736,14 @@
       state.teacherAccounts.forEach((acc) => {
         const opt = document.createElement("option");
         opt.value = acc.id;
-        opt.textContent = `${acc.id} — ${acc.teacher_name}`;
+        opt.textContent = `${acc.id} — ${acc.teacher_name} (${formatTeacherRoleTitle(acc)})`;
         sel.appendChild(opt);
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${escapeHtml(acc.id)}</td>
           <td>${escapeHtml(acc.teacher_name)}</td>
-          <td>${escapeHtml(acc.subject || "")}</td>
+          <td>${escapeHtml(formatTeacherRoleTitle(acc))}</td>
           <td>${escapeHtml(acc.pin || "")}</td>
           <td>${acc.active === false ? "موقوف" : "نشط"}</td>
           <td>
@@ -2078,6 +2824,7 @@
       if (state.mode === "parent") {
         renderParentListsOnly();
       } else if (state.session) {
+        renderDailyTeacherTracker();
         renderTeacherPosts();
       }
     }
