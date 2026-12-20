@@ -1,0 +1,20 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep Supabase Active (Ping)
+        run: |
+          URL="${{ secrets.SUPABASE_URL }}"
+          KEY="${{ secrets.SUPABASE_ANON_KEY }}"
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+            "${URL%/}/rest/v1/" \
+            -H "apikey: ${KEY}")
+          echo "HTTP status: $CODE"
+          test "$CODE" -ge 200 -a "$CODE" -lt 500
