@@ -71,6 +71,25 @@
       line-height: 1.25;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
     .brand p {
       margin: 1px 0 0;
       font-size: 0.76rem;

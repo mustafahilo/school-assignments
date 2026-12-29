@@ -1,10 +1,12 @@
-const CACHE_NAME = "motafawiqeen-shell-v3";
+const CACHE_NAME = "motafawiqeen-shell-v3-school-1";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "../shared/styles.css",
+  "../shared/app.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -79,7 +81,7 @@ self.addEventListener("fetch", (event) => {
 // استقبال وعرض الإشعارات الفورية (Web Push)
 self.addEventListener("push", (event) => {
   let data = {
-    title: "ثانوية المتفوقين الأولى للبنين",
+    title: "منصة التواصل المدرسي",
     body: "تم نشر تبليغ أو واجب جديد في المنصة.",
     url: "./"
   };

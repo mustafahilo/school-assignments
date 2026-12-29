@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة التواصل المدرسي | ثانوية المتفوقين الثانية للبنين</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="./icon-512.png" alt="شعار ثانوية المتفوقين الثانية للبنين" />
+        <div class="brand-copy">
+          <h1>ثانوية المتفوقين الثانية للبنين</h1>
+          <p>منصة التبليغات اليومية والتعاميم العامة والتواصل مع أولياء الأمور</p>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="وضع العرض">
+        <button id="tabParent" class="mode-btn mode-btn-parent active" type="button" onclick="switchMode('parent')">
+          👨‍👩‍👧 واجهة ولي الأمر
+        </button>
+        <button id="tabTeacher" class="mode-btn mode-btn-staff" type="button" onclick="switchMode('teacher')">
+          🏫 دخول المدرسين والإدارة
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== واجهة ولي الأمر ==================== -->
+    <section id="parentView">
+      <div id="guardianSetupCard" class="card">
+        <div class="card-title">
+          <span>تعريف ولي الأمر واختيار مرحلة وشعبة الأبناء</span>
+          <span class="post-date">من طالب إلى 3 طلاب كحد أقصى</span>
+        </div>
+
+        <div id="guardianDraftRows"></div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button id="guardianAddChildBtn" class="btn btn-soft btn-sm" type="button" onclick="addGuardianDraftChild()">
+              + إضافة طالب آخر (حتى 3)
+            </button>
+            <button id="guardianCancelEditBtn" class="btn btn-soft btn-sm hidden" type="button" onclick="cancelGuardianEdit()">
+              إلغاء التعديل
+            </button>
+          </div>
+          <button class="btn btn-primary btn-sm" type="button" onclick="saveGuardianProfile()">
+            حفظ وعرض التبليغات
+          </button>
+        </div>
+
+        <div id="guardianSetupFeedback"></div>
+      </div>
+
+      <div id="guardianContentArea" class="hidden">
+        <div class="guardian-welcome-banner">
+          <div class="guardian-welcome-info">
+            <h2 id="guardianWelcomeHeading" class="guardian-welcome-title">مرحباً</h2>
+            <div id="guardianChildrenSummary" class="guardian-students-tags"></div>
+          </div>
+
+          <div class="guardian-actions-row">
+            <button id="enablePushBtn" class="btn btn-primary btn-sm" type="button" onclick="handleEnablePush()">
+              🔔 تفعيل الإشعارات
+            </button>
+            <button class="btn btn-soft btn-sm" type="button" onclick="refreshAllData(true)">
+              تحديث
+            </button>
+            <button class="btn btn-soft btn-sm" type="button" onclick="startGuardianEdit()">
+              تعديل بيانات الأبناء
+            </button>
+          </div>
+        </div>
+        <div id="pushFeedback"></div>
+
+        <div class="card card-children">
+          <div class="card-title">
+            <span id="parentChildrenPostsHeading">تبليغات صفوف أبنائي (الأسبوع الحالي)</span>
+            <span id="parentChildrenPostsCount" class="badge badge-grade">0 تبليغ</span>
+          </div>
+          <div id="parentChildFilterChips" class="chips" style="margin-bottom: 6px;"></div>
+          <div id="parentSubjectFilterChips" class="chips" style="margin-bottom: 8px;"></div>
+          <div id="parentChildrenPosts" class="post-list"></div>
+        </div>
+
+        <div class="card card-general">
+          <div class="card-title">
+            <span>التعميمات العامة والنقاشات مع الإدارة</span>
+            <span id="parentGeneralCount" class="badge badge-general">0 تعميم</span>
+          </div>
+          <div id="parentGeneralPosts" class="post-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== واجهة المدرس والإدارة ==================== -->
+    <section id="teacherView" class="hidden">
+      <div id="loginCard" class="card">
+        <div class="card-title">
+          <span>تسجيل دخول المدرسين والإدارة</span>
+          <span class="post-date">قفل تلقائي بعد 30 دقيقة من الخمول</span>
+        </div>
+
+        <div>
+          <label for="loginPinInput">الرمز السري</label>
+          <div class="pin-login-row">
+            <input
+              id="loginPinInput"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="أدخل الرمز السري"
+              onkeydown="if(event.key==='Enter') handleLogin()"
+            />
+            <button id="loginBtn" class="btn btn-primary" type="button" onclick="handleLogin()">دخول</button>
+          </div>
+        </div>
+
+        <div id="loginFeedback"></div>
+      </div>
+
+      <div id="dashboardArea" class="hidden">
+        <div class="session-bar">
+          <div>
+            <strong id="sessionUserTitle">مرحباً</strong>
+            <span id="sessionRoleBadge" class="badge badge-subject" style="margin-right: 4px;">مدرس</span>
+            <div id="sessionTimerText" class="post-date">الجلسة نشطة • تنتهي بعد 30 دقيقة من عدم النشاط</div>
+          </div>
+          <button class="btn btn-soft btn-sm" type="button" onclick="handleLogout('تم تسجيل الخروج بنجاح.')">تسجيل الخروج</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>نشر تبليغ أو تعميم / نقاش جديد</span>
+            <span class="post-date">تبليغات الصفوف تُحذف بعد 7 أيام • تبليغات الإدارة تبقى</span>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label>الجهة المستهدفة</label>
+              <div id="postGradeChips" class="chips"></div>
+            </div>
+
+            <div id="postSectionWrapper">
+              <label>الشعبة</label>
+              <div id="postSectionChips" class="chips"></div>
+            </div>
+
+            <div>
+              <label for="postSubjectInput">المادة / العنوان المختصر</label>
+              <input id="postSubjectInput" type="text" maxlength="60" placeholder="مثال: رياضيات أو نقاش عام" />
+            </div>
+          </div>
+
+          <div style="margin-top: 9px;">
+            <label for="postBodyInput">نص التبليغ</label>
+            <textarea id="postBodyInput" maxlength="2000" placeholder="اكتب الواجب اليومي أو التعميم أو موضوع النقاش هنا..."></textarea>
+          </div>
+
+          <div class="publish-bar">
+            <div class="publish-inline-controls">
+              <label class="btn btn-soft btn-sm" style="cursor: pointer; margin: 0;">
+                📷 تصوير السبورة
+                <input
+                  id="postCameraInput"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  class="hidden"
+                  onchange="handlePostAttachmentChange(this)"
+                />
+              </label>
+
+              <label class="btn btn-soft btn-sm" style="cursor: pointer; margin: 0;">
+                📎 صورة أو PDF
+                <input
+                  id="postFileInput"
+                  type="file"
+                  accept="image/*,application/pdf,.pdf"
+                  class="hidden"
+                  onchange="handlePostAttachmentChange(this)"
+                />
+              </label>
+
+              <button
+                id="clearAttachmentBtn"
+                class="btn btn-danger btn-sm hidden"
+                type="button"
+                onclick="clearPostAttachment()"
+              >
+                إزالة
+              </button>
+
+              <span id="postAttachmentPreview" class="post-date"></span>
+            </div>
+
+            <div class="publish-submit-group">
+              <span id="publishFeedback"></span>
+              <button id="publishPostBtn" class="btn btn-primary btn-sm" type="button" onclick="handlePublishPost()">
+                نشر التبليغ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-children">
+          <div class="card-title">
+            <span>صندوق التبليغات اليومية للصفوف (تُحذف بعد 7 أيام)</span>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <label style="display: inline-flex; align-items: center; gap: 5px; margin: 0; font-size: 0.78rem; cursor: pointer;">
+                <input id="onlyMineCheckbox" type="checkbox" onchange="renderTeacherPosts()" />
+                <span>تبليغاتي فقط</span>
+              </label>
+              <button class="btn btn-soft btn-sm" type="button" onclick="refreshAllData(true)">تحديث</button>
+            </div>
+          </div>
+          <div id="teacherClassPostsList" class="post-list"></div>
+        </div>
+
+        <div class="card card-general">
+          <div class="card-title">
+            <span>تبليغات الإدارة والتعميمات العامة</span>
+            <span id="teacherGeneralCountBadge" class="badge badge-general">0 تعميم</span>
+          </div>
+          <div id="teacherGeneralPostsList" class="post-list"></div>
+        </div>
+
+        <div id="dailyTrackerCard" class="card hidden">
+          <div class="tracker-toggle-bar">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong style="font-size: 0.92rem; color: var(--ink);">متابعة النشر اليومي للمدرسين (اليوم فقط)</strong>
+              <span id="trackerSummaryCompact" class="badge badge-grade">بلّغ: 0 • لم يبلّغ: 0</span>
+            </div>
+            <button
+              id="toggleTrackerBtn"
+              class="btn btn-soft btn-sm"
+              type="button"
+              onclick="toggleDailyTrackerPanel()"
+            >
+              📊 فتح المتابعة
+            </button>
+          </div>
+
+          <div id="dailyTrackerBody" class="tracker-body hidden">
+            <div class="grid-2" style="margin-bottom: 10px;">
+              <div>
+                <label for="trackerGradeFilter">تصفية حسب الصف</label>
+                <select id="trackerGradeFilter" onchange="renderDailyTeacherTracker()">
+                  <option value="ALL">كل الصفوف</option>
+                </select>
+              </div>
+              <div>
+                <label for="trackerSubjectFilter">تصفية حسب المادة</label>
+                <select id="trackerSubjectFilter" onchange="renderDailyTeacherTracker()">
+                  <option value="ALL">كل المواد</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="tracker-counters" style="margin-bottom: 9px;">
+              <span id="trackerPostedBadge" class="badge badge-subject">✅ بلّغ اليوم: 0</span>
+              <span id="trackerNotPostedBadge" class="badge badge-closed">⏳ لم يبلّغ اليوم: 0</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="tracker-box-posted">
+                <div class="tracker-box-title">
+                  <span>✅ من بلّغ اليوم</span>
+                  <span id="trackerPostedSubCount" class="badge badge-subject">0 مدرس</span>
+                </div>
+                <ul id="trackerPostedList" class="tracker-list"></ul>
+              </div>
+
+              <div class="tracker-box-not-posted">
+                <div class="tracker-box-title">
+                  <span>⏳ لم يبلّغ اليوم</span>
+                  <span id="trackerNotPostedSubCount" class="badge badge-closed">0 مدرس</span>
+                </div>
+                <ul id="trackerNotPostedList" class="tracker-list"></ul>
+              </div>
+            </div>
+
+            <div class="post-date" style="margin-top: 7px;">
+              ملاحظة: عدم ظهور تبليغ لليوم قد يعود لعدم وجود حصة في هذا اليوم أو لكون الواجب شفهياً.
+            </div>
+          </div>
+        </div>
+
+        <div id="adminPanelCard" class="card hidden">
+          <div class="card-title">
+            <span>إدارة حسابات المدرسين والرموز السرية (50 حساباً)</span>
+            <span class="badge badge-general">صلاحية مدير النظام</span>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 10px;">
+            <div>
+              <label for="adminTeacherSelect">اختر الحساب</label>
+              <select id="adminTeacherSelect" onchange="fillAdminTeacherForm()"></select>
+            </div>
+            <div>
+              <label for="adminTeacherNameInput">اسم المدرس</label>
+              <input id="adminTeacherNameInput" type="text" maxlength="80" />
+            </div>
+            <div>
+              <label for="adminTeacherSubjectInput">المادة / التخصص</label>
+              <input id="adminTeacherSubjectInput" type="text" maxlength="60" placeholder="مثال: رياضيات" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 10px;">
+            <div>
+              <label for="adminTeacherPinInput">الرمز السري</label>
+              <input id="adminTeacherPinInput" type="text" maxlength="20" />
+            </div>
+            <div>
+              <label for="adminTeacherActiveSelect">حالة الحساب</label>
+              <select id="adminTeacherActiveSelect">
+                <option value="true">نشط</option>
+                <option value="false">موقوف</option>
+              </select>
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+              <button id="saveTeacherBtn" class="btn btn-primary" type="button" onclick="handleAdminSaveTeacher()" style="width: 100%;">
+                حفظ بيانات الحساب
+              </button>
+            </div>
+          </div>
+
+          <div id="adminFeedback"></div>
+
+          <div class="table-wrap" style="margin-top: 10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>المعرّف</th>
+                  <th>الاسم</th>
+                  <th>الصفة / التخصص</th>
+                  <th>الرمز</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="adminTeachersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <strong>تصميم وتطوير: د. مصطفى حلو علي</strong>
+    </footer>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="../shared/app.js"></script>
+</body>
+</html>

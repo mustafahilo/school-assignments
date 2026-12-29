@@ -4,27 +4,59 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>منصة التواصل المدرسي</title>
+<link rel="icon" href="./school-2/icon-192.png" type="image/png" />
 <style>
-  :root { --primary:#1d4ed8; --ink:#0f172a; --muted:#64748b; --bg:#f3f6fb; }
+  :root { --primary:#1d4ed8; --primary-dark:#163b86; --ink:#0f172a; --muted:#64748b; --bg:#eef4fb; }
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg);
-         font-family: "Cairo", "Segoe UI", Tahoma, sans-serif; color:var(--ink); padding:24px; }
-  main { width:100%; max-width:520px; text-align:center; }
-  h1 { font-size:1.5rem; margin:0 0 6px; }
-  p  { color:var(--muted); margin:0 0 22px; }
-  a.card { display:block; background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:20px 18px;
-           margin-bottom:14px; text-decoration:none; color:var(--ink); font-weight:700; font-size:1.05rem;
-           box-shadow:0 4px 16px rgba(15,23,42,.06); transition: transform .15s, box-shadow .15s, border-color .15s; }
-  a.card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow:0 10px 24px rgba(29,78,216,.15); }
-  a.card small { display:block; font-weight:400; color:var(--muted); margin-top:4px; }
+  body {
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 0%, #ffffff 0, #eef4fb 55%, #e6edf7 100%);
+    font-family:"Cairo","Segoe UI",Tahoma,sans-serif; color:var(--ink); padding:24px;
+  }
+  main { width:100%; max-width:960px; text-align:center; }
+  .site-heading { margin:0 0 26px; }
+  h1 { font-size:clamp(1.5rem,4vw,2.15rem); margin:0 0 7px; color:var(--primary-dark); }
+  p { color:var(--muted); margin:0; font-size:1rem; }
+  .schools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+  a.card {
+    display:flex; min-height:310px; flex-direction:column; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.96); border:1px solid #dbe5f2; border-radius:22px;
+    padding:28px 22px; text-decoration:none; color:var(--ink); font-weight:800; font-size:1.12rem;
+    box-shadow:0 14px 38px rgba(30,58,138,.10); transition:transform .18s,box-shadow .18s,border-color .18s;
+  }
+  a.card:hover { transform:translateY(-5px); border-color:#93b4ea; box-shadow:0 20px 44px rgba(30,58,138,.16); }
+  a.card:focus-visible { outline:4px solid rgba(37,99,235,.22); outline-offset:4px; }
+  .school-logo {
+    width:150px; height:150px; object-fit:contain; border-radius:50%; margin-bottom:18px;
+    filter:drop-shadow(0 8px 12px rgba(15,23,42,.12));
+  }
+  a.card small { display:block; max-width:280px; font-weight:500; color:var(--muted); margin-top:9px; line-height:1.8; }
+  @media (max-width:680px) {
+    body { align-items:flex-start; padding:18px 14px; }
+    .schools { grid-template-columns:1fr; }
+    a.card { min-height:250px; }
+    .school-logo { width:125px; height:125px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>منصة التواصل المدرسي</h1>
-  <p>اختر المدرسة للمتابعة</p>
-  <a class="card" href="./school-1/">ثانوية المتفوقين الأولى للبنين<small>تبليغات الصفوف • التعميمات • متابعة المدرسين</small></a>
-  <a class="card" href="./school-2/">ثانوية المتفوقين الثانية للبنين<small>تبليغات الصفوف • التعميمات • متابعة المدرسين</small></a>
+  <div class="site-heading">
+    <h1>منصة التواصل المدرسي</h1>
+    <p>اختر مدرستك للمتابعة وإدارة التبليغات والتعاميم</p>
+  </div>
+  <div class="schools">
+    <a class="card" href="./school-1/">
+      <img class="school-logo" src="./school-1/icon-512.png" alt="شعار ثانوية المتفوقين الأولى للبنين" />
+      ثانوية المتفوقين الأولى للبنين
+      <small>تبليغات الصفوف • التعاميم • متابعة أولياء الأمور والمدرسين</small>
+    </a>
+    <a class="card" href="./school-2/">
+      <img class="school-logo" src="./school-2/icon-512.png" alt="شعار ثانوية المتفوقين الثانية للبنين" />
+      ثانوية المتفوقين الثانية للبنين
+      <small>تبليغات الصفوف • التعاميم • متابعة أولياء الأمور والمدرسين</small>
+    </a>
+  </div>
 </main>
 </body>
 </html>
