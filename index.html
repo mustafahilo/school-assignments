@@ -3,15 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>منصة التواصل المدرسي</title>
-<link rel="icon" href="./school-2/icon-192.png" type="image/png" />
+<title>منصة التواصل المدرسي لمدارس المتفوقين</title>
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#1d4ed8" />
+<link rel="icon" href="./icon-192.png" type="image/png" />
 <style>
   :root { --primary:#1d4ed8; --primary-dark:#163b86; --ink:#0f172a; --muted:#64748b; --bg:#eef4fb; }
   * { box-sizing: border-box; }
   body {
     margin:0; min-height:100vh; display:flex;
     background:radial-gradient(circle at 50% 0%, #ffffff 0, #eef4fb 55%, #e6edf7 100%);
-    font-family:"Cairo","Segoe UI",Tahoma,sans-serif; color:var(--ink); padding:24px;
+    font-family:"Cairo","Segoe UI",Tahoma,sans-serif; color:var(--ink); padding:24px 24px 100px;
   }
   main { width:100%; max-width:960px; margin:auto; text-align:center; }
   .government-header {
@@ -50,8 +52,24 @@
     margin-top:18px; padding:11px 14px; border-top:1px solid #dbe5f2;
     color:#475569; font-size:.84rem; font-weight:700;
   }
+  .install-bar {
+    position:fixed; z-index:10; inset:auto 0 0; display:flex; justify-content:center;
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:rgba(238,244,251,.94); border-top:1px solid #d5e0ef;
+    backdrop-filter:blur(12px);
+  }
+  .install-content { width:100%; max-width:540px; text-align:center; }
+  .install-button {
+    width:100%; min-height:50px; border:0; border-radius:14px; padding:10px 18px;
+    background:linear-gradient(135deg,#1d4ed8,#163b86); color:#fff;
+    font:800 1rem "Cairo","Segoe UI",Tahoma,sans-serif; cursor:pointer;
+    box-shadow:0 8px 20px rgba(29,78,216,.24);
+  }
+  .install-button:focus-visible { outline:4px solid rgba(37,99,235,.28); outline-offset:3px; }
+  .install-hint { margin:5px 0 0; color:#475569; font-size:.75rem; }
+  .install-bar[hidden] { display:none; }
   @media (max-width:680px) {
-    body { align-items:flex-start; padding:12px 10px; }
+    body { align-items:flex-start; padding:12px 10px 106px; }
     main { margin:0 auto; }
     .government-header { min-height:64px; margin-bottom:14px; padding:9px 10px; border-radius:14px; }
     .schools { grid-template-columns:1fr; }
@@ -87,5 +105,56 @@
   </div>
   <footer class="developer-footer">تصميم وتطوير د. مصطفى حلو علي</footer>
 </main>
+<aside class="install-bar" id="installBar">
+  <div class="install-content">
+    <button class="install-button" id="installButton" type="button">تثبيت التطبيق</button>
+    <p class="install-hint" id="installHint" role="status">ثبّت المنصة على جهازك للوصول إليها بسهولة</p>
+  </div>
+</aside>
+<script>
+  (() => {
+    const installBar = document.getElementById("installBar");
+    const installButton = document.getElementById("installButton");
+    const installHint = document.getElementById("installHint");
+    let installPrompt = null;
+    const isStandalone = () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    if (isStandalone()) installBar.hidden = true;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installBar.hidden = true;
+      installPrompt = null;
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) {
+        installHint.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent)
+          ? "اضغط «مشاركة» في المتصفح، ثم اختر «إضافة إلى الشاشة الرئيسية»."
+          : "استخدم خيار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» من قائمة المتصفح.";
+        return;
+      }
+
+      installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      installPrompt = null;
+      if (outcome === "accepted" && isStandalone()) installBar.hidden = true;
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((error) => {
+          console.error("تعذر تفعيل دعم التطبيق:", error);
+        });
+      });
+    }
+  })();
+</script>
 </body>
 </html>

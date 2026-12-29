@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "منصة التواصل المدرسي لمدارس المتفوقين",
+  "short_name": "التواصل المدرسي",
+  "description": "منصة التبليغات والتعاميم والتواصل المدرسي لمدارس المتفوقين في ميسان",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef4fb",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
